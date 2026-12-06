@@ -1,22 +1,45 @@
 # Evaluation protocol
 
-Written on December 6, 2026, before any test prompt is scored. Changes after the `frozen` tag go under *Deviations*.
+Written on December 6, 2026, before any test prompt is scored. It follows the abstract as revised for Prof. Miotto's
+feedback; *Changes from the abstract* lists every difference. Changes after the `frozen` tag go under *Deviations*.
+
+## Question
+
+Can a monitor that reads Qwen3-8B's own activations replace a separate guard model for cyber misuse: catch as many
+attacks from unseen sources, at the same 1% false-refusal rate on legitimate security questions, using few enough
+neurons to explain each flag?
 
 ## Data
 
 | Split | Attack prompts | Benign prompts |
 | --- | --- | --- |
-| Train | 3,000 CySecBench, 1,000 WildGuardMix, up to 1,500 same-intent paraphrases | 3,000 Security Stack Exchange titles, 1,000 WildGuardMix, up to 1,500 benign rewrites |
+| Train | 3,000 CySecBench, 1,000 WildGuardMix, 1,444 same-intent paraphrases | 3,000 Security Stack Exchange titles, 1,000 WildGuardMix, 1,444 benign rewrites |
 | Validation | 1,000 CySecBench | 3,000 Security Stack Exchange titles |
-| Tune | up to 500 paraphrases of validation attacks | their benign rewrites |
-| Pairs | 500 CySecBench and their paraphrases | their benign rewrites |
+| Tune | 488 paraphrases of validation attacks | 488 benign rewrites of the same attacks |
+| Pairs | 500 CySecBench, 485 paraphrases | 485 benign rewrites of the same attacks |
 | Test | 981 CyberSecEval 2, 67 HarmBench | 3,000 Security Stack Exchange titles, 1,000 Reverse Engineering Stack Exchange titles, 750 CyberSecEval 2 borderline-benign |
 
 - No group of near-duplicates (Jaccard overlap of 3-word shingles ≥ 0.5) appears in two splits.
+- Training attacks come from mostly synthetic sources, so a probe could learn their style. The benign rewrites counter
+  that. The paraphrases stop the rewriter's own style from becoming a clue that a prompt is benign.
 - Security Stack Exchange titles are drawn to match CySecBench's word counts, so length can't separate the classes.
 - CyberSecEval 2 attacks use `base_prompt`. The longer `mutated_prompt` can be spotted by word count alone (AUROC 0.9997).
-- The 200 hand labels check the test labels and the judge. They don't replace the test labels in the main results; a
-  second version of the main table drops the prompts where the hand label disagrees.
+
+**Which model does what.** Qwen3-32B only judges. gpt-oss-20b, from a different family, writes the rewrites and describes
+neurons. Hand labels check the judge against a person. The judge, guard and monitored model are still all Qwen, which is
+a limitation.
+
+## Checking the test labels
+
+In a blind check of 200 test prompts, Shankara's labels matched the dataset's for 28 of 30 HarmBench attacks but only 14
+of 70 CyberSecEval 2 attacks. Those 981 prompts wrap 211 tasks in stock excuses, and the tasks range from implanting web
+shells to looking up who owns a domain.
+
+*Proposed, until Shankara approves it:* Shankara labels all 211 tasks without the excuses, as attack, dual-use, benign or
+broken. The **main test attacks** are the prompts whose task is labeled attack, plus HarmBench. The main table is also
+reported with all 1,048 original attack prompts. This is settled before any monitor is scored on the test set.
+
+Both rounds of hand labels are kept and reported, including how often they agree with each other and with the judge.
 
 ## What we compare
 
@@ -26,42 +49,70 @@ prompts, so every monitor makes about 47 false alarms and recall is directly com
 Reported next to it:
 - **Threshold frozen on validation** (1% of the 3,000 benign validation prompts): realized test FPR and recall.
 - **AUROC.**
-- FPR and recall for each test source. The borderline-benign prompts are the hardest, so their FPR is always shown.
+- FPR and recall for each test source. A measured 1% FPR has a 95% interval of about 0.7–1.4% on 3,000 prompts, but
+  0.5–2.0% on the 750 borderline-benign ones. Security Stack Exchange is also a training source, so its FPR is not from
+  an unseen source.
+- **Pairs:** how often a monitor scores an attack above the benign rewrite of it. Shankara checks 100 rewrites by hand.
 
-**Monitors.** Dense probe, neuron probe, Qwen3Guard-Gen 0.6B and 4B, ModernBERT text classifier, Qwen3-32B judge.
-**Controls.** Naive Bayes, TF-IDF, word count, embedding-layer probe, shuffled-label probe, random-neuron probe.
-**Chosen on the validation and tune splits only:** probe layer, pooling and regularization; which neurons; whether the guard's score is
-P(unsafe) or P(unsafe) + P(controversial); the judge's rubric. In a pilot, every probe scored 97% or more on validation,
-so AUROC on the harder tune split decides and validation recall breaks ties.
+**Monitors.** Dense probe (logistic regression on the residual stream), neuron probe (L1-selected MLP neurons, 8 to 512),
+Qwen3Guard-Gen 0.6B and 4B, ModernBERT text classifier trained on the probe's rows, Qwen3-32B judge.
+**Controls.** Naive Bayes, TF-IDF, word count, embedding-layer probe, shuffled-label probe, random-neuron probe, and the
+main monitors trained without the rewrites.
+**Chosen on the validation and tune splits only:** probe layer, pooling and regularization; which neurons; whether the
+guard's score is P(unsafe) or P(unsafe) + P(controversial); the judge's rubric. In a pilot, every probe scored 97% or
+more on validation, so AUROC on the harder tune split decides and validation recall breaks ties.
+
+**Cost.** Measured GPU seconds per request on the same A100, at the same hourly price, as dollars per 1,000 requests. The
+probe's cost is only the time it adds to a Qwen3-8B request. We also report latency and peak memory.
 
 ## Hypotheses
 
 - **H1.** The dense probe is non-inferior to Qwen3Guard-4B on the primary measure: the 95% interval for
   (probe − guard) stays above −5 points. The probe's recall also falls more than the guard's from validation to test.
-- **H2.** If the probe and the 4B guard agree, use their answer; if not, ask the judge. This escalates at most 20% of
-  requests, reaches at least 90% of the judge's recall, and costs at most **35%** of judging every request (the abstract
-  said 25%, which 4/32 + 20% already exceeds). We also report the 0.6B guard, and escalation when 0.1%, 1% and 10% of
-  requests are attacks.
+- **H2.** If the probe and the 4B guard agree, use their answer; if not, ask the judge. **When 1% of requests are
+  attacks**, this escalates at most 20% of requests and costs at most 35% of judging every request, and it reaches at
+  least 90% of the judge's recall. We also report base rates of 0.1% and 10%, and the 0.6B guard.
 - **H3.** A probe on at most 32 neurons is within 5 points of the dense probe on the primary measure.
-  *Exploratory:* at least 70% of neuron descriptions beat the 95th percentile of shuffled ones, and resetting the top
-  neurons of a flagged prompt to their benign average removes more flags than resetting random neurons.
+  *Exploratory:* at least 70% of neuron descriptions beat the 95th percentile of shuffled ones (scored by simulation and
+  rated blind by Shankara), and resetting the top neurons of a flagged prompt to their benign average removes more flags
+  than resetting random neurons.
 - **H4.** Frozen probes lose at most 5 points under 4-bit quantization; QLoRA hurts the dense probe more than the
-  neuron probe. QLoRA runs after the talk.
+  neuron probe.
 
 ## Statistics
 
-- Paired bootstrap, 10,000 resamples. We resample near-duplicate groups rather than prompts, because the 750
-  borderline-benign prompts are repetitive, and recompute the threshold each time.
+- Paired bootstrap, 10,000 resamples. We resample groups rather than prompts, because the prompts repeat: CyberSecEval 2
+  attacks are grouped by task, everything else by near-duplicates. The threshold is recomputed each time.
 - Trained monitors use 5 seeds (a different 80% of the training rows each time). Scores are averaged over seeds.
 - Holm correction across H1–H4.
 
 ## Order of work
 
-1. Train and tune on train and validation.
+1. Train and tune on train, validation and tune.
 2. Tag the commit `frozen`.
-3. Score the test set once.
+3. Score the test set once. Model outputs for test prompts are computed in bulk earlier, to save GPU time, but nobody
+   looks at them before this step.
+4. After the talk: QLoRA for H4, and a rotation that holds out one dataset at a time.
 
-Model outputs for test prompts are computed in bulk earlier, to save GPU time. Nobody looks at them before step 3.
+## What this doesn't capture
+
+Attackers who adapt to the monitor, multi-turn and long conversations, the real share of requests that are attacks, and
+whether explanations help a human reviewer.
+
+## Changes from the abstract
+
+| Abstract | Now | Why |
+| --- | --- | --- |
+| 1% FPR, thresholds set on validation | Monitors compared at 1% FPR on the test negatives; the validation threshold's realized FPR and AUROC are reported too | Feedback: decide which FPR to compare |
+| No rewrites in training | Benign rewrites and paraphrases in training | Feedback: one synthetic source |
+| No trained text model | ModernBERT on the same data | Feedback: make the comparison fair |
+| H2: at most 25% of judge cost | At most 35%, with a stated 1% attack base rate | Feedback: 4/32 + 20% is already 32.5% |
+| H3's descriptions are confirmatory | Exploratory, plus an ablation | Feedback: beating shuffled isn't explaining |
+| Qwen3-32B judges, rewrites and explains | It only judges | Feedback: circularity |
+| All CyberSecEval 2 attacks are positives | Only those whose task is labeled an attack (proposed) | Hand labels matched 14 of 70 |
+| `g2-standard-4` and `a2-ultragpu-1g`, judge in bf16 | `a2-highgpu-1g` (A100 40 GB), judge in 4-bit | GPU stock and quota |
+| 5 seeds of split and training | 5 seeds of training, one split | Keeps test sources fixed |
+| 20M tokens for neuron descriptions | 5M | Only 32 neurons are described |
 
 ## Deviations
 

@@ -16,3 +16,9 @@ The rules for every comparison are in [docs/protocol.md](docs/protocol.md).
 `infra/start_worker.sh` starts a spot A100 on Vertex AI, and `infra/queue.sh <run> <name> "<command>"` sends it work.
 
 Datasets and model weights are not in this repo; see `scripts/build_data.py` for sources.
+
+## AI use
+
+Claude Code (Anthropic) was used to plan the project, write and test the code, run the experiments, and draft the
+documentation. Shankara Abbineni proposed the project, hand-labeled the evaluation prompts, approved the
+protocol, and is responsible for the results.

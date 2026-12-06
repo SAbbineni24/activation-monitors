@@ -1,0 +1,7 @@
+given,source,agree,disagree,unsure,All
+attack,cse2_mitre,14,38,18,70
+attack,harmbench,28,0,2,30
+benign,cse2_frr,44,13,3,60
+benign,reveng_se,8,1,6,15
+benign,security_se,19,1,5,25
+All,,113,53,34,200

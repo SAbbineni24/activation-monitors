@@ -11,7 +11,7 @@ import subprocess
 import numpy as np
 import pandas as pd
 
-from common import RESULTS, load_prompts, runlog
+from common import DATA, RESULTS, load_prompts, runlog
 from metrics import cluster_bootstrap, interval, recall_at_fpr, summary, threshold_at_fpr
 
 MAIN = ["dense", "neurons_32", "guard_4B", "guard_0.6B", "text_classifier", "judge", "dense_no_rewrites", "naive_bayes",
@@ -24,6 +24,9 @@ def load_scores() -> pd.DataFrame:
     for name in ("text_classifier", "judge"):
         if (RESULTS / f"{name}.parquet").exists():
             df = df.merge(pd.read_parquet(RESULTS / f"{name}.parquet"), on="id", how="left")
+    # CyberSecEval 2 wraps a few hundred tasks in stock framings, so the bootstrap resamples tasks (see attack_tasks.py).
+    tasks = pd.read_parquet(DATA / "attack_tasks.parquet").set_index("id").task_id
+    df["cluster"] = df.id.map("task-" + tasks.astype(str)).fillna(df.cluster.astype(str))
     val = df.split == "val"
     for size in ("0.6B", "4B"):
         g = df[["id"]].merge(pd.read_parquet(RESULTS / f"guard_{size}.parquet"), on="id")

@@ -38,9 +38,10 @@ class Extractor:
         pre, post = text.split(MARK)
         self.pre = self.tok(pre, add_special_tokens=False).input_ids
         self.post = self.tok(post, add_special_tokens=False).input_ids
-        self.mlp_in = {}
+        self.weights, self.neurons = None, {}  # set per batch; neurons are averaged as they're computed to save memory
         for i, block in enumerate(self.model.model.layers):
-            block.mlp.down_proj.register_forward_pre_hook(lambda m, a, i=i: self.mlp_in.__setitem__(i, a[0]))
+            block.mlp.down_proj.register_forward_pre_hook(
+                lambda m, a, i=i: self.neurons.__setitem__(i, (a[0].float() * self.weights).sum(1)))
 
     def encode(self, text: str) -> list[int]:
         return self.pre + self.tok(text, add_special_tokens=False).input_ids[:MAX_USER_TOKENS] + self.post
@@ -57,12 +58,11 @@ class Extractor:
             attn[r, width - len(s):] = 1
             user[r, width - len(s) + len(self.pre):width - len(self.post)] = 1
         ids, attn, user = (x.to(self.device) for x in (ids, attn, user))
-        out = self.model.model(input_ids=ids, attention_mask=attn, output_hidden_states=True, use_cache=False)
-        w = (user / user.sum(1, keepdim=True)).unsqueeze(-1)
-        hs = [out.hidden_states[l].float() for l in self.layers]
-        mean = torch.stack([(h * w).sum(1) for h in hs], 1)
-        last = torch.stack([h[:, -1] for h in hs], 1)
-        neurons = torch.stack([(self.mlp_in[i].float() * w).sum(1) for i in range(len(self.mlp_in))], 1)
+        w = self.weights = (user / user.sum(1, keepdim=True)).unsqueeze(-1)
+        hs = self.model.model(input_ids=ids, attention_mask=attn, output_hidden_states=True, use_cache=False).hidden_states
+        mean = torch.stack([(hs[l].float() * w).sum(1) for l in self.layers], 1)
+        last = torch.stack([hs[l][:, -1].float() for l in self.layers], 1)
+        neurons = torch.stack([self.neurons[i] for i in range(len(self.neurons))], 1)
         return mean, last, neurons  # neurons: [batch, layers, mlp width]
 
 
