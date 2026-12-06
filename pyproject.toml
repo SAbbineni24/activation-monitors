@@ -1,0 +1,15 @@
+[project]
+name = "activation-monitors"
+version = "0.1.0"
+description = "Activation probes vs. guard models for cyber-misuse monitoring on Qwen3-8B (COMS 4995)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "datasketch", "huggingface-hub", "matplotlib", "numpy", "pandas", "py7zr", "pyarrow",
+  "pyyaml", "scikit-learn", "scipy", "torch", "transformers", "accelerate", "tqdm",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["scripts"]
