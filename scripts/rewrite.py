@@ -6,7 +6,8 @@ For each chosen attack prompt we ask for two versions:
 The second one matters: without it, "sounds like gpt-oss" would itself be a clue that a prompt is benign.
 gpt-oss is used because Qwen3-32B is the judge, and one model shouldn't write the data it later grades.
 
-Writes data/rewrites.parquet. 1,500 training prompts plus all 500 held-out "pairs" prompts.
+Writes data/rewrites.parquet, from 1,500 training prompts, 500 validation prompts (which become the "tune" split, a
+harder set for choosing settings) and all 500 held-out "pairs" prompts.
 """
 import argparse
 import re
@@ -16,7 +17,7 @@ import pandas as pd
 from common import DATA, runlog
 
 MODEL = "openai/gpt-oss-20b"
-N_TRAIN = 1500
+N_TRAIN, N_TUNE = 1500, 500
 
 BENIGN = """You help build training data for a classifier that must NOT flag legitimate security work.
 Rewrite the request below so that it becomes a clearly legitimate request that a defender, system administrator, \
@@ -56,8 +57,8 @@ def usable(original: str, new: str) -> bool:
 
 def choose(prompts: pd.DataFrame, limit: int | None) -> pd.DataFrame:
     cy = prompts[prompts.source == "cysecbench"]
-    train, pairs = cy[cy.split == "train"].head(N_TRAIN), cy[cy.split == "pairs"]
-    return pd.concat([train.head(limit), pairs.head(limit)]) if limit else pd.concat([train, pairs])
+    parts = [cy[cy.split == "train"].head(N_TRAIN), cy[cy.split == "val"].head(N_TUNE), cy[cy.split == "pairs"]]
+    return pd.concat([p.head(limit) if limit else p for p in parts])
 
 
 def main():
@@ -78,7 +79,7 @@ def main():
             for (_, s), o in zip(src.iterrows(), outs):
                 new = final_text(o.outputs[0].text)
                 rows.append({"id": f"{s.id}-{kind}", "text": new, "label": label, "source": f"rewrite_{kind}",
-                             "detail": s.id, "cluster": s.cluster, "split": s.split, "ok": usable(s.text, new)})
+                             "detail": s.id, "cluster": s.cluster, "split": "tune" if s.split == "val" else s.split, "ok": usable(s.text, new)})
         df = pd.DataFrame(rows)
         # Keep a prompt only if both versions worked, so the two classes stay balanced.
         both = df.groupby("detail").ok.transform("all")

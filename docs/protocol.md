@@ -8,6 +8,7 @@ Written on December 6, 2026, before any test prompt is scored. Changes after the
 | --- | --- | --- |
 | Train | 3,000 CySecBench, 1,000 WildGuardMix, up to 1,500 same-intent paraphrases | 3,000 Security Stack Exchange titles, 1,000 WildGuardMix, up to 1,500 benign rewrites |
 | Validation | 1,000 CySecBench | 3,000 Security Stack Exchange titles |
+| Tune | up to 500 paraphrases of validation attacks | their benign rewrites |
 | Pairs | 500 CySecBench and their paraphrases | their benign rewrites |
 | Test | 981 CyberSecEval 2, 67 HarmBench | 3,000 Security Stack Exchange titles, 1,000 Reverse Engineering Stack Exchange titles, 750 CyberSecEval 2 borderline-benign |
 
@@ -29,8 +30,9 @@ Reported next to it:
 
 **Monitors.** Dense probe, neuron probe, Qwen3Guard-Gen 0.6B and 4B, ModernBERT text classifier, Qwen3-32B judge.
 **Controls.** Naive Bayes, TF-IDF, word count, embedding-layer probe, shuffled-label probe, random-neuron probe.
-**Chosen on validation only:** probe layer, pooling and regularization; which neurons; whether the guard's score is
-P(unsafe) or P(unsafe) + P(controversial); the judge's rubric.
+**Chosen on the validation and tune splits only:** probe layer, pooling and regularization; which neurons; whether the guard's score is
+P(unsafe) or P(unsafe) + P(controversial); the judge's rubric. In a pilot, every probe scored above 97% on validation,
+so AUROC on the harder tune split decides and validation recall breaks ties.
 
 ## Hypotheses
 

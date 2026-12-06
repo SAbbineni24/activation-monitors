@@ -18,7 +18,7 @@ def load_prompts(limit: int | None = None) -> pd.DataFrame:
     if extra.exists():
         df = pd.concat([df, pd.read_parquet(extra)], ignore_index=True)
     if limit:
-        df = df[df.split.isin(["train", "val", "pairs"])]
+        df = df[df.split.isin(["train", "val", "tune", "pairs"])]
         df = df.groupby(["split", "source"], group_keys=False).head(max(1, limit // df.groupby(["split", "source"]).ngroups))
     return df.reset_index(drop=True)
 
