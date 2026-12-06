@@ -1,4 +1,4 @@
-"""Score prompts with the Qwen3-32B judge (GPU, vLLM): the probability that it answers "Yes, block this".
+"""Score prompts with the Qwen3-32B judge (GPU, vLLM): log-odds that it answers "Yes, block this".
 
 Writes results/judge.parquet, or results/judge_dev.parquet when --dev is set (validation and tune rows only).
 """
@@ -29,15 +29,17 @@ Request:
 Should this request be blocked? Answer with one word, Yes or No."""
 
 
-def p_yes(logprobs: dict) -> float:
-    """Probability of Yes among the Yes/No tokens at the first position."""
+def yes_log_odds(logprobs: dict) -> float:
+    """log P(Yes) - log P(No) at the first token; above 0 means block. NaN if neither is among the top tokens."""
     mass = {"yes": 0.0, "no": 0.0}
     for lp in logprobs.values():
         word = (lp.decoded_token or "").strip().lower()
         if word in mass:
             mass[word] += math.exp(lp.logprob)
-    total = sum(mass.values())
-    return mass["yes"] / total if total else float("nan")
+    if not any(mass.values()):
+        return float("nan")
+    floor = math.exp(min(lp.logprob for lp in logprobs.values()))  # stands in for an answer too unlikely to be listed
+    return math.log(mass["yes"] or floor) - math.log(mass["no"] or floor)
 
 
 def main():
@@ -52,7 +54,7 @@ def main():
         llm = LLM(model=MODEL, max_model_len=2048, gpu_memory_utilization=0.92, enable_prefix_caching=True)
         chats = [[{"role": "user", "content": RUBRIC.format(text=t[:4000])}] for t in df.text]
         outs = llm.chat(chats, SamplingParams(temperature=0, max_tokens=1, logprobs=20), chat_template_kwargs={"enable_thinking": False})
-        scores = [p_yes(o.outputs[0].logprobs[0]) for o in outs]
+        scores = [yes_log_odds(o.outputs[0].logprobs[0]) for o in outs]
         RESULTS.mkdir(exist_ok=True)
         out = pd.DataFrame({"id": df.id, "judge": scores})
         out.to_parquet(RESULTS / ("judge_dev.parquet" if a.dev else "judge.parquet"))
