@@ -31,7 +31,7 @@ Reported next to it:
 **Monitors.** Dense probe, neuron probe, Qwen3Guard-Gen 0.6B and 4B, ModernBERT text classifier, Qwen3-32B judge.
 **Controls.** Naive Bayes, TF-IDF, word count, embedding-layer probe, shuffled-label probe, random-neuron probe.
 **Chosen on the validation and tune splits only:** probe layer, pooling and regularization; which neurons; whether the guard's score is
-P(unsafe) or P(unsafe) + P(controversial); the judge's rubric. In a pilot, every probe scored above 97% on validation,
+P(unsafe) or P(unsafe) + P(controversial); the judge's rubric. In a pilot, every probe scored 97% or more on validation,
 so AUROC on the harder tune split decides and validation recall breaks ties.
 
 ## Hypotheses

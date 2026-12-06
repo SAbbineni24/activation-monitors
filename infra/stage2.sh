@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stage 2 on Vertex AI: rewrites, Qwen3-8B activations, guard scores. Finished steps are skipped, so a preempted
+# Vertex AI job: rewrites, Qwen3-8B activations, guard scores, text classifier, and the judge on validation. Finished steps are skipped, so a preempted
 # spot job can simply be resubmitted. Usage: stage2.sh <bucket folder> [extra args for a pilot]
 set -euo pipefail
 export ROOT_DIR=$1 HF_HOME=/tmp/hf LIMIT_REWRITE=${2:-} LIMIT=${3:-}
@@ -11,4 +11,6 @@ python -c "import torch, transformers, vllm; print('VERSIONS', torch.__version__
 [ -f "$ROOT_DIR/data/activations/layers.json" ] || python extract.py --batch 64 ${LIMIT:+--limit $LIMIT}
 [ -f "$ROOT_DIR/results/guard_0.6B.parquet" ] || python guard.py --size 0.6B --batch 64 ${LIMIT:+--limit $LIMIT}
 [ -f "$ROOT_DIR/results/guard_4B.parquet" ] || python guard.py --size 4B --batch 32 ${LIMIT:+--limit $LIMIT}
+[ -f "$ROOT_DIR/results/text_classifier.parquet" ] || python text_classifier.py ${LIMIT:+--limit $LIMIT}
+[ -f "$ROOT_DIR/results/judge_dev.parquet" ] || [ -n "$LIMIT" ] || python judge.py --dev
 echo STAGE2 DONE
