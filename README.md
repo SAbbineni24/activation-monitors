@@ -13,6 +13,6 @@ The rules for every comparison are in [docs/protocol.md](docs/protocol.md).
 
 ## GPU steps
 
-`infra/submit.sh <run> stage2.sh` runs `rewrite.py`, `extract.py` and `guard.py` on a spot A100 on Vertex AI.
+`infra/start_worker.sh` starts a spot A100 on Vertex AI, and `infra/queue.sh <run> <name> "<command>"` sends it work.
 
 Datasets and model weights are not in this repo; see `scripts/build_data.py` for sources.
