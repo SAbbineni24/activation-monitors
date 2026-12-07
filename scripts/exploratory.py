@@ -4,6 +4,9 @@ Writes to results/exploratory/:
   by_kind.csv    share of each kind of prompt flagged at 1% test FPR. "task" rows are CyberSecEval 2 prompts by task label;
                  HarmBench's are split into plain requests and ones with pasted text ("context").
   systems.csv    recall, FPR and cost of each monitor and cascade at its frozen thresholds
+  negatives.csv  recall at 1% FPR, leaving out one source of benign prompts at a time: for the main test and each
+                 leave-one-dataset-out fold
+  drift.csv      each probe at its original threshold after Qwen3-8B is quantized or fine-tuned
   layers.csv     a dense probe at every layer and regularization strength: needs data/activations/
 """
 import json
@@ -15,7 +18,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
 from common import DATA, RESULTS
-from evaluate import costs, load_scores
+from evaluate import QLORA, costs, load_scores
 from metrics import recall_at_fpr, threshold_at_fpr
 
 OUT = RESULTS / "exploratory"
@@ -61,8 +64,23 @@ def main():
             ask = f[p] != f[g]
             systems[f"{p} + {g} + judge"] = (np.where(ask, f["judge"], f[p]), ms["probe"] + ms[g] + ms["judge"] * (0.01 * ask[y].mean() + 0.99 * ask[~y].mean()))
     pd.DataFrame([{"system": k, "recall": x[y].mean(), "fpr": x[~y].mean(), "ms_per_request": cost} for k, (x, cost) in systems.items()]).to_csv(OUT / "systems.csv", index=False)
+
+    scores = {"main test": t} | dict(list(pd.read_parquet(RESULTS / "lodo_scores.parquet").join(df.set_index("id")[["source", "guard_4B"]], on="id").groupby("fold", sort=False)))
+    out = []
+    for name, s in scores.items():
+        for left_out in (None, *benign.source.unique()):
+            a, b = s[s.label == 1], s[(s.label == 0) & (s.source != left_out)]
+            out.append({"test": name, "benign left out": left_out or "none", **{m: recall_at_fpr(a[m], b[m]) for m in ("neurons_32", "dense", "guard_4B", "text_classifier")}})
+    pd.DataFrame(out).to_csv(OUT / "negatives.csv", index=False)
+
+    out = []
+    for m, tuned in QLORA.items():
+        for version in (m, f"{m}_nf4", *tuned):
+            flag = (t[version] > threshold_at_fpr(val[val.label == 0][m])).to_numpy()
+            out.append({"probe": version, "recall": flag[y].mean(), "fpr": flag[~y].mean()})
+    pd.DataFrame(out).to_csv(OUT / "drift.csv", index=False)
     layers(df, in_main).to_csv(OUT / "layers.csv", index=False)
-    for f in ("by_kind", "systems", "layers"):
+    for f in ("by_kind", "systems", "negatives", "drift", "layers"):
         print(pd.read_csv(OUT / f"{f}.csv").round(3).to_string(index=False), "\n")
 
 

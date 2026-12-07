@@ -87,7 +87,8 @@ probe's cost is only the time it adds to a Qwen3-8B request. We also report late
 - Paired bootstrap, 10,000 resamples. We resample groups rather than prompts, because the prompts repeat: CyberSecEval 2
   attacks are grouped by task, everything else by near-duplicates. The threshold is recomputed each time.
 - Trained monitors use 5 seeds (a different 80% of the training rows each time). Scores are averaged over seeds.
-- Holm correction across H1–H4. Until QLoRA has run, H4 is the two 4-bit tests (dense and neuron probe).
+- Holm correction across H1–H4. H4 is three tests: each probe in 4-bit, and QLoRA. The first run of `evaluate.py` came
+  before QLoRA and had only the first two.
 
 ## Order of work
 

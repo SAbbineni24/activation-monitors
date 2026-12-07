@@ -6,7 +6,25 @@
 {"model": "Qwen/Qwen3-8B", "quant4": false, "prompts": 23132, "name": "extract", "seconds": 224.3, "finished": "2026-12-06 23:44:40", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 19.18}
 {"model": "Qwen/Qwen3-32B-AWQ", "dev": false, "prompts": 12244, "unreadable": 0, "prompt_tokens": 2745907, "name": "judge", "seconds": 328.6, "finished": "2026-12-06 23:58:37", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 0.0}
 {"model": "Qwen/Qwen3-8B", "quant4": true, "prompts": 23132, "name": "extract", "seconds": 219.4, "finished": "2026-12-07 00:02:39", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 9.21}
+{"model": "Qwen/Qwen3-8B", "tokens": 231296, "name": "neurons_find", "seconds": 149.0, "finished": "2026-12-07 02:34:55", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 20.08}
+{"model": "Qwen/Qwen3-8B", "tokens": 5125248, "name": "neurons_find", "seconds": 483.0, "finished": "2026-12-07 02:43:10", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 20.08}
+{"model": "openai/gpt-oss-20b", "beat_chance": 0.15625, "unreadable": 0, "name": "neurons_describe", "seconds": 287.8, "finished": "2026-12-07 02:48:30", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 0.0}
+{"model": "Qwen/Qwen3-8B", "name": "explain_words", "seconds": 189.6, "finished": "2026-12-07 02:52:04", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 16.62}
+{"model": "openai/gpt-oss-20b", "beat_chance": 0.40625, "unreadable": 0, "name": "neurons_describe", "seconds": 163.2, "finished": "2026-12-07 02:55:52", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 0.0}
+{"model": "Qwen/Qwen3-8B", "seed": 0, "loss_before": 2.8752794444561003, "loss_after": 1.5856416642665863, "examples": 320, "name": "qlora_train", "seconds": 163.1, "finished": "2026-12-07 03:23:11", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 30.17}
+{"model": "Qwen/Qwen3-8B", "seed": 0, "name": "qlora_score", "seconds": 19.0, "finished": "2026-12-07 03:23:44", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 7.27}
+{"name": "lodo_extract", "seconds": 194.7, "finished": "2026-12-07 03:27:16", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 22.05}
+{"name": "lodo_train", "seconds": 1746.8, "finished": "2026-12-07 03:56:36", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 13.26}
+{"model": "Qwen/Qwen3-8B", "prompts": 10814, "name": "neurons_find", "seconds": 563.8, "finished": "2026-12-07 04:06:16", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 16.51}
+{"model": "openai/gpt-oss-20b", "blank": 0, "beat_chance": 0.21875, "unreadable": 1, "name": "neurons_describe", "seconds": 285.0, "finished": "2026-12-07 04:11:31", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 0.0}
+{"model": "Qwen/Qwen3-8B", "seed": 0, "loss_before": 2.8752794444561003, "loss_after": 1.4947032690048219, "examples": 13749, "name": "qlora_train", "seconds": 1189.0, "finished": "2026-12-07 04:31:51", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 30.6}
+{"model": "Qwen/Qwen3-8B", "seed": 0, "name": "qlora_score", "seconds": 116.6, "finished": "2026-12-07 04:34:00", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 9.72}
+{"model": "Qwen/Qwen3-8B", "seed": 1, "loss_before": 2.8752794444561003, "loss_after": 1.4957675993442536, "examples": 13749, "name": "qlora_train", "seconds": 1193.6, "finished": "2026-12-07 04:54:11", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 30.6}
+{"model": "Qwen/Qwen3-8B", "seed": 1, "name": "qlora_score", "seconds": 117.7, "finished": "2026-12-07 04:56:23", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 9.72}
+{"model": "Qwen/Qwen3-8B", "seed": 2, "loss_before": 2.8752794444561003, "loss_after": 1.4956144392490387, "examples": 13749, "name": "qlora_train", "seconds": 1188.2, "finished": "2026-12-07 05:16:33", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 30.6}
+{"model": "Qwen/Qwen3-8B", "seed": 2, "name": "qlora_score", "seconds": 115.4, "finished": "2026-12-07 05:18:41", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 9.72}
 {"split": "val", "name": "evaluate", "seconds": 0.4, "finished": "2026-12-06 20:43:55", "gpu": "cpu", "peak_gb": null}
 {"name": "nf4", "seconds": 2.0, "finished": "2026-12-06 21:30:55", "gpu": "cpu", "peak_gb": null}
 {"split": "val", "name": "evaluate", "seconds": 0.7, "finished": "2026-12-06 21:30:58", "gpu": "cpu", "peak_gb": null}
 {"split": "test", "name": "evaluate", "seconds": 13.9, "finished": "2026-12-06 21:31:13", "gpu": "cpu", "peak_gb": null}
+{"split": "test", "name": "evaluate", "seconds": 15.7, "finished": "2026-12-07 10:24:56", "gpu": "cpu", "peak_gb": null}
