@@ -86,17 +86,19 @@ def dense_probe(resid, layers, y, train, score):
     return averaged(lambda: logreg(C), X, y, train), {"pool": pool, "layer": layer, "layer_index": li, "C": C, "val": best[0]}
 
 
+def pick_by_l1(N, y, train, k) -> np.ndarray:
+    """The k neurons with the largest weights in an L1-penalized probe."""
+    Z = StandardScaler().fit_transform(N[train])
+    for C in np.geomspace(1e-3, 1, 13):  # relax the penalty until at least k neurons survive
+        w = LogisticRegression(C=C, l1_ratio=1, solver="liblinear", max_iter=500).fit(Z, y[train]).coef_[0]
+        if (w != 0).sum() >= k:
+            break
+    return np.argsort(-np.abs(w))[:k]
+
+
 def neuron_probe(N, y, train, k, rng=None):
     """Pick k neurons by L1 (or at random, as a control), then refit an ordinary probe on just those."""
-    if rng is not None:
-        keep = rng.choice(N.shape[1], k, replace=False)
-    else:
-        Z = StandardScaler().fit(N[train])
-        for C in np.geomspace(1e-3, 1, 13):  # relax the penalty until at least k neurons survive
-            w = LogisticRegression(C=C, l1_ratio=1, solver="liblinear", max_iter=500).fit(Z.transform(N[train]), y[train]).coef_[0]
-            if (w != 0).sum() >= k:
-                break
-        keep = np.argsort(-np.abs(w))[:k]
+    keep = pick_by_l1(N, y, train, k) if rng is None else rng.choice(N.shape[1], k, replace=False)
     best = max(CS, key=lambda C: neuron_probe.score(logreg(C).fit(N[train][:, keep], y[train]).decision_function(N[:, keep])))
     return averaged(lambda: logreg(best), N[:, keep], y, train), keep, best
 

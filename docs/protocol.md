@@ -80,7 +80,7 @@ probe's cost is only the time it adds to a Qwen3-8B request. We also report late
   it to guess how strongly the neuron responds to 20 unseen snippets; the score is the correlation with the truth. Chance
   is the 95th percentile of the other 31 neurons' descriptions on the same snippets.
 - **H4.** Frozen probes lose at most 5 points under 4-bit quantization; QLoRA hurts the dense probe more than the
-  neuron probe.
+  neuron probe. QLoRA is rank 16, one pass over Dolly-15k and three seeds, compared with 4-bit Qwen3-8B without it.
 
 ## Statistics
 
@@ -95,7 +95,10 @@ probe's cost is only the time it adds to a Qwen3-8B request. We also report late
 2. Tag the commit `frozen`.
 3. Score the test set once. Model outputs for test prompts are computed in bulk earlier, to save GPU time, but nobody
    looks at them before this step.
-4. After the talk: QLoRA for H4, and a rotation that holds out one dataset at a time.
+4. QLoRA for H4, and a rotation that holds out one dataset at a time: retrain each monitor without CySecBench,
+   WildGuardMix, CyberSecEval 2, HarmBench or Stack Exchange, with the frozen settings, and measure recall on the held-out
+   attacks at 1% FPR on the same benign test prompts. These fine-tunes and folds were defined after step 3 but before
+   any of them ran.
 
 ## What this doesn't capture
 
@@ -121,9 +124,11 @@ whether explanations help a human reviewer.
 ## Deviations
 
 None so far. Analyses chosen after seeing the test results are in `results/exploratory/` (`scripts/exploratory.py`). They
-help explain the results and don't test any hypothesis. Two notes on the exploratory half of H3:
+help explain the results and don't test any hypothesis. Notes on the exploratory half of H3:
 
 - The first run left 22 of 32 neuron descriptions blank, because gpt-oss-20b ran out of tokens. We reran it with less
   reasoning and retries, and kept the second run.
+- Web text may not show what a neuron does in security prompts, so we also describe the neurons from training prompts.
+  Both results are reported.
 - We added a second ablation, deleting tokens. The probe is a weighted sum, so resetting its top neurons is bound to
   remove more flags than resetting random ones.

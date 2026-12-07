@@ -21,15 +21,24 @@ MAX_USER_TOKENS = 512
 MARK = "<<PROMPT>>"
 
 
+def load_model(model_id: str, device: str, quant4: bool = False):
+    kw = {"dtype": torch.bfloat16}
+    if quant4:
+        from transformers import BitsAndBytesConfig
+        kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                                       bnb_4bit_compute_dtype=torch.bfloat16)
+    return AutoModelForCausalLM.from_pretrained(model_id, device_map=device, **kw).eval()
+
+
 class Extractor:
-    def __init__(self, model_id: str, device: str, quant4: bool = False):
-        kw = {"dtype": torch.bfloat16}
-        if quant4:
-            from transformers import BitsAndBytesConfig
-            kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
-                                                           bnb_4bit_compute_dtype=torch.bfloat16)
+    """Reads activations from a model, with a LoRA adapter (see qlora.py) applied if one is given."""
+
+    def __init__(self, model_id: str, device: str, quant4: bool = False, adapter: str | None = None):
         self.tok = AutoTokenizer.from_pretrained(model_id)
-        self.model = AutoModelForCausalLM.from_pretrained(model_id, device_map=device, **kw).eval()
+        self.model = load_model(model_id, device, quant4)
+        if adapter:
+            from peft import PeftModel
+            self.model = PeftModel.from_pretrained(self.model, adapter).base_model.model.eval()
         self.device = device
         n = self.model.config.num_hidden_layers
         self.layers = [0] + list(range(n // 9, n + 1, n // 9))  # 0 = embeddings, then nine evenly spaced layers
