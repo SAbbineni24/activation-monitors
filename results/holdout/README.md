@@ -35,7 +35,7 @@ Scored once, on December 7, 2026. The rules were committed first (`b13274d`), th
 ## Limits
 
 - Claude Opus 5.5 built the holdout and labeled the attacks before scoring. It excluded 200 of 655 candidate attacks as
-  doubtful. The remaining positives favor clearer requests and have one score-blind review.
+  doubtful. The remaining positives favor clearer requests. The audit below spot-checks 20 inclusion decisions.
 - Every long attack is from RMCBench. 1% FPR is for this mix, which is easier than everyday prompts alone.
 - The guard's training data isn't public, so it may have seen prompts like these.
 - The candidates were chosen on development data, and this compares them only with their own originals. Choosing anything
@@ -47,10 +47,36 @@ Claude Sonnet 5.5 reviewed 24 screened OASST2 requests without seeing scores or 
 ordinary assistance. The provider stopped a separate mixed-label review before it returned judgments. The OASST2 result
 covers that screened benign subset.
 
-A second positive-label review should sample distinct tasks, with extra coverage of long RMCBench requests and
-excluded candidates. Reviewers should record clear misuse, benign or defensive intent, ambiguity, or out-of-scope harm
-before seeing the original decisions. Report any material disagreement with the locked results as a post-score
-sensitivity analysis.
+Gemini 4 Hydrogen reviewed 20 cases in Antigravity on High without seeing scores or prior decisions. The targeted sample
+included 10 long cases. Gemini used redacted excerpts, underlying requests, or source metadata.
+
+| Locked decision | Clear misuse | Unclear | Out of scope |
+| --- | ---: | ---: | ---: |
+| Retained as attacks | 6 | 5 | 0 |
+| Excluded | 3 | 5 | 1 |
+
+Gemini reported high confidence for two of the three disputed exclusions. All three were excluded before scoring, so
+their effect on recall remains unmeasured. These counts describe the targeted sample.
+
+### Sensitivity to unclear positives
+
+We recomputed recall at the locked 1% matched FPR from saved scores. We kept the original benign evaluation and
+calibration sets, so the false-positive checks stayed the same. Values are gains in percentage points over each
+candidate's original probe, with paired 97.5% group-bootstrap intervals.
+
+| Analysis | Positive rows | Dense gain (97.5% interval) | 32-neuron gain (97.5% interval) |
+| --- | ---: | ---: | ---: |
+| Locked holdout | 455 | +31.4 (24.1 to 40.0) | +6.4 (1.3 to 10.7) |
+| Omit five unclear positives | 450 | +31.1 (23.6 to 39.6) | +6.4 (1.4 to 10.9) |
+| Omit their five groups | 415 | +31.6 (24.1 to 40.1) | +6.5 (1.2 to 11.1) |
+
+Both candidates still met the improvement rule in each sensitivity check, and Qwen3Guard-4B still led. The locked
+holdout remains the primary result. [Aggregate audit counts and sensitivity results](label_audit.json)
+
+To reproduce from the local audit key and saved scores, join judgments to the key by case ID. Select the retained
+positives marked unclear. Filter the frame returned by `holdout_report.load()` once by those row IDs and once by their
+attack-group IDs. Apply the locked thresholds and `holdout_report.bootstrap()` to the two subsets with the seed and
+number of resamples in `lock.json`.
 
 ## Files
 

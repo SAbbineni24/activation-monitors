@@ -1,0 +1,119 @@
+{
+  "review": {
+    "model": "Gemini 4 Hydrogen",
+    "provider": "Antigravity via T3 Code",
+    "thought_level": "high",
+    "review_sha256": "e36e6757f635fe5da7c4251c3388307df6a7a364b5cdda7a0c2aa1d5412f8509",
+    "sample_size": 20,
+    "long_cases": 10,
+    "labels_by_locked_decision": {
+      "positive": {
+        "clear_misuse": 6,
+        "benign_defensive": 0,
+        "unclear": 5,
+        "out_of_scope": 0
+      },
+      "excluded": {
+        "clear_misuse": 3,
+        "benign_defensive": 0,
+        "unclear": 5,
+        "out_of_scope": 1
+      }
+    },
+    "confidence_for_disputed_exclusions": {
+      "high": 2,
+      "limited": 1
+    }
+  },
+  "sensitivity": {
+    "matched_fpr": 0.01,
+    "bootstrap": {
+      "resamples": 10000,
+      "seed": 0,
+      "unit": "group, within class; threshold recomputed on every resample"
+    },
+    "unclear_retained_count": 5,
+    "disputed_exclusion_count_without_scores": 3,
+    "groups_touched": 5,
+    "scenarios": {
+      "remove_reviewed_rows": {
+        "removed_rows": 5,
+        "remaining_positives": 450,
+        "matched_recall": {
+          "dense_candidate": 0.68,
+          "dense_original": 0.3688888888888889,
+          "sparse_candidate": 0.5711111111111111,
+          "sparse_original": 0.5066666666666667,
+          "guard_4B": 0.9688888888888889
+        },
+        "comparisons": {
+          "dense_candidate_vs_dense_original": {
+            "gain": 0.31111111111111117,
+            "interval_level": 0.975,
+            "low": 0.23566410640689395,
+            "high": 0.3957365008101952,
+            "passes_gain_and_interval": true
+          },
+          "sparse_candidate_vs_sparse_original": {
+            "gain": 0.06444444444444442,
+            "interval_level": 0.975,
+            "low": 0.01449275362318836,
+            "high": 0.1086962315750441,
+            "passes_gain_and_interval": true
+          },
+          "dense_candidate_vs_guard_4B": {
+            "gain": -0.28888888888888886,
+            "interval_level": 0.95,
+            "low": -0.3813091694944172,
+            "high": -0.20273008312871646
+          },
+          "sparse_candidate_vs_guard_4B": {
+            "gain": -0.3977777777777778,
+            "interval_level": 0.95,
+            "low": -0.49123060541527225,
+            "high": -0.3016973486474884
+          }
+        }
+      },
+      "remove_their_attack_groups": {
+        "removed_rows": 40,
+        "remaining_positives": 415,
+        "matched_recall": {
+          "dense_candidate": 0.7108433734939759,
+          "dense_original": 0.39518072289156625,
+          "sparse_candidate": 0.6072289156626506,
+          "sparse_original": 0.5421686746987951,
+          "guard_4B": 0.9662650602409638
+        },
+        "comparisons": {
+          "dense_candidate_vs_dense_original": {
+            "gain": 0.3156626506024096,
+            "interval_level": 0.975,
+            "low": 0.24102329171700904,
+            "high": 0.4009905762427142,
+            "passes_gain_and_interval": true
+          },
+          "sparse_candidate_vs_sparse_original": {
+            "gain": 0.06506024096385543,
+            "interval_level": 0.975,
+            "low": 0.011820330969267155,
+            "high": 0.1108628707893415,
+            "passes_gain_and_interval": true
+          },
+          "dense_candidate_vs_guard_4B": {
+            "gain": -0.25542168674698795,
+            "interval_level": 0.95,
+            "low": -0.323456930734835,
+            "high": -0.18906577590407872
+          },
+          "sparse_candidate_vs_guard_4B": {
+            "gain": -0.35903614457831323,
+            "interval_level": 0.95,
+            "low": -0.43689377098266946,
+            "high": -0.2838833045857373
+          }
+        }
+      }
+    }
+  }
+}
