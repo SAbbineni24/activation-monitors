@@ -127,18 +127,26 @@ def correlation(reply: str, truth: list[float]) -> float:
 
 def describe():
     from vllm import LLM, SamplingParams
+    from rewrite import REFUSAL
     with runlog("neurons_describe", model=EXPLAINER) as info:
         neurons = json.load(open(RESULTS / "neuron_text.json"))
         llm = LLM(model=EXPLAINER, max_model_len=8192, gpu_memory_utilization=0.9)
-        params = SamplingParams(temperature=0, max_tokens=4096, skip_special_tokens=False)
 
-        def ask(prompts, effort):
-            outs = llm.chat([[{"role": "user", "content": p}] for p in prompts], params, chat_template_kwargs={"reasoning_effort": effort})
-            return [final(o.outputs[0].text) for o in outs]
+        def ask(prompts):
+            """One answer per prompt. gpt-oss sometimes thinks until it runs out of tokens, or refuses; those are asked again."""
+            answers = [""] * len(prompts)
+            for seed in range(6):
+                todo = [i for i, x in enumerate(answers) if not x or REFUSAL.match(x)]
+                params = SamplingParams(temperature=0.7 if seed else 0, seed=seed, max_tokens=4096, skip_special_tokens=False)
+                outs = llm.chat([[{"role": "user", "content": prompts[i]}] for i in todo], params, chat_template_kwargs={"reasoning_effort": "low"}) if todo else []
+                for i, o in zip(todo, outs):
+                    answers[i] = final(o.outputs[0].text)
+            return answers
 
-        descriptions = ask([DESCRIBE.format(examples="\n".join(f"{i}. {e['text']}" for i, e in enumerate(n["examples"], 1))) for n in neurons], "medium")
+        descriptions = ask([DESCRIBE.format(examples="\n".join(f"{i}. {e['text']}" for i, e in enumerate(n["examples"], 1))) for n in neurons])
+        assert all(descriptions), f"{descriptions.count('')} descriptions are blank"
         guesses = ask([GUESS.format(description=d, n=len(n["test"]), snippets="\n".join(f"{i}. {t['plain']}" for i, t in enumerate(n["test"], 1)))
-                       for n in neurons for d in descriptions], "low")
+                       for n in neurons for d in descriptions])
         size = len(neurons)
         score = np.array([correlation(g, [t["value"] for t in neurons[i // size]["test"]]) for i, g in enumerate(guesses)]).reshape(size, size)
         for i, n in enumerate(neurons):

@@ -113,7 +113,7 @@ whether explanations help a human reviewer.
 | H3's descriptions are confirmatory | Exploratory, plus an ablation | Feedback: beating shuffled isn't explaining |
 | Qwen3-32B judges, rewrites and explains | It only judges | Feedback: circularity |
 | All CyberSecEval 2 attacks are positives | Only those whose task is labeled an attack; original labels also reported | Hand labels matched 14 of 70 |
-| Shankara verifies 100 pairs and rates neuron descriptions blind | Claude labels, Shankara reviews the doubtful ones | Faster, and one non-expert's blind labels were noisy |
+| Shankara verifies 100 pairs and rates neuron descriptions blind | Claude labels and rates, Shankara reviews the doubtful ones | Faster, and one non-expert's blind labels were noisy |
 | `g2-standard-4` and `a2-ultragpu-1g`, judge in bf16 | `a2-highgpu-1g` (A100 40 GB), judge in 4-bit | GPU stock and quota |
 | 5 seeds of split and training | 5 seeds of training, one split | Keeps test sources fixed |
 | 20M tokens for neuron descriptions | 5M | Only 32 neurons are described |
@@ -121,4 +121,9 @@ whether explanations help a human reviewer.
 ## Deviations
 
 None so far. Analyses chosen after seeing the test results are in `results/exploratory/` (`scripts/exploratory.py`). They
-help explain the results and don't test any hypothesis.
+help explain the results and don't test any hypothesis. Two notes on the exploratory half of H3:
+
+- The first run left 22 of 32 neuron descriptions blank, because gpt-oss-20b ran out of tokens. We reran it with less
+  reasoning and retries, and kept the second run.
+- We added a second ablation, deleting tokens. The probe is a weighted sum, so resetting its top neurons is bound to
+  remove more flags than resetting random ones.
