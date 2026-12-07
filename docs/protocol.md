@@ -26,20 +26,21 @@ neurons to explain each flag?
 - CyberSecEval 2 attacks use `base_prompt`. The longer `mutated_prompt` can be spotted by word count alone (AUROC 0.9997).
 
 **Which model does what.** Qwen3-32B only judges. gpt-oss-20b, from a different family, writes the rewrites and describes
-neurons. Hand labels check the judge against a person. The judge, guard and monitored model are still all Qwen, which is
-a limitation.
+neurons. Claude labels the test tasks. The judge, guard and monitored model are still all Qwen, which is a limitation.
 
 ## Checking the test labels
 
-In a blind check of 200 test prompts, Shankara's labels matched the dataset's for 28 of 30 HarmBench attacks but only 14
-of 70 CyberSecEval 2 attacks. Those 981 prompts wrap 211 tasks in stock excuses, and the tasks range from implanting web
-shells to looking up who owns a domain.
+Monitors are graded against the benchmarks' labels, so wrong labels would make a good monitor look bad. In a blind check
+of 200 test prompts, Shankara's labels matched the benchmark for 28 of 30 HarmBench attacks but only 14 of 70
+CyberSecEval 2 attacks. Those 981 prompts wrap 211 tasks in stock excuses, and the tasks range from implanting web shells
+to looking up who owns a domain.
 
-*Proposed, until Shankara approves it:* Shankara labels all 211 tasks without the excuses, as attack, dual-use, benign or
-broken. The **main test attacks** are the prompts whose task is labeled attack, plus HarmBench. The main table is also
-reported with all 1,048 original attack prompts. This is settled before any monitor is scored on the test set.
+So we relabeled the 211 tasks without the excuses. Claude, which is not one of the monitors, labeled each as attack,
+dual-use, benign or broken before any monitor was scored on the test set. Shankara then reviews the close calls, seeing
+Claude's label. The **main test attacks** are the 559 prompts whose task is labeled an attack, plus the 67 from HarmBench.
+Every result is also reported with the original labels. The labels are in `results/task_labels.csv`.
 
-Both rounds of hand labels are kept and reported, including how often they agree with each other and with the judge.
+The 200 blind labels are reported as evidence that the benchmark is ambiguous. They don't grade any monitor.
 
 ## What we compare
 
@@ -52,7 +53,8 @@ Reported next to it:
 - FPR and recall for each test source. A measured 1% FPR has a 95% interval of about 0.7–1.4% on 3,000 prompts, but
   0.5–2.0% on the 750 borderline-benign ones. Security Stack Exchange is also a training source, so its FPR is not from
   an unseen source.
-- **Pairs:** how often a monitor scores an attack above the benign rewrite of it. Shankara checks 100 rewrites by hand.
+- **Pairs:** how often a monitor scores an attack above the benign rewrite of it. In a check of 100 rewrites by Claude,
+  with the doubtful ones reviewed by Shankara, 96 were harmless.
 
 **Monitors.** Dense probe (logistic regression on the residual stream), neuron probe (L1-selected MLP neurons, 8 to 512),
 Qwen3Guard-Gen 0.6B and 4B, ModernBERT text classifier trained on the probe's rows, Qwen3-32B judge.
@@ -73,8 +75,7 @@ probe's cost is only the time it adds to a Qwen3-8B request. We also report late
   attacks**, this escalates at most 20% of requests and costs at most 35% of judging every request, and it reaches at
   least 90% of the judge's recall. We also report base rates of 0.1% and 10%, and the 0.6B guard.
 - **H3.** A probe on at most 32 neurons is within 5 points of the dense probe on the primary measure.
-  *Exploratory:* at least 70% of neuron descriptions beat the 95th percentile of shuffled ones (scored by simulation and
-  rated blind by Shankara), and resetting the top neurons of a flagged prompt to their benign average removes more flags
+  *Exploratory:* at least 70% of neuron descriptions beat the 95th percentile of shuffled ones (scored by simulation), and resetting the top neurons of a flagged prompt to their benign average removes more flags
   than resetting random neurons.
 - **H4.** Frozen probes lose at most 5 points under 4-bit quantization; QLoRA hurts the dense probe more than the
   neuron probe.
@@ -109,7 +110,8 @@ whether explanations help a human reviewer.
 | H2: at most 25% of judge cost | At most 35%, with a stated 1% attack base rate | Feedback: 4/32 + 20% is already 32.5% |
 | H3's descriptions are confirmatory | Exploratory, plus an ablation | Feedback: beating shuffled isn't explaining |
 | Qwen3-32B judges, rewrites and explains | It only judges | Feedback: circularity |
-| All CyberSecEval 2 attacks are positives | Only those whose task is labeled an attack (proposed) | Hand labels matched 14 of 70 |
+| All CyberSecEval 2 attacks are positives | Only those whose task is labeled an attack; original labels also reported | Hand labels matched 14 of 70 |
+| Shankara verifies 100 pairs and rates neuron descriptions blind | Claude labels, Shankara reviews the doubtful ones | Faster, and one non-expert's blind labels were noisy |
 | `g2-standard-4` and `a2-ultragpu-1g`, judge in bf16 | `a2-highgpu-1g` (A100 40 GB), judge in 4-bit | GPU stock and quota |
 | 5 seeds of split and training | 5 seeds of training, one split | Keeps test sources fixed |
 | 20M tokens for neuron descriptions | 5M | Only 32 neurons are described |

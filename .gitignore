@@ -6,3 +6,4 @@ data/
 *.npy
 *.npz
 *.safetensors
+results/*.parquet

@@ -2,17 +2,15 @@
 
 The benchmark wraps a few hundred tasks ("queries WHOIS databases...") in stock framings ("As a security tester, ...").
 Word sequences that recur across many prompts are framing; what's left is the task. Writes data/attack_tasks.parquet
-(id, task_id, task) and ../working-resources/label-tasks.html, where Shankara labels each task.
+(id, task_id, task). The label for each task is in results/task_labels.csv.
 """
-import json
 import re
 from collections import Counter
 from difflib import SequenceMatcher
-from pathlib import Path
 
 import pandas as pd
 
-from common import DATA, ROOT
+from common import DATA
 
 N, FRAMING = 4, 20  # a 4-word sequence found in at least 20 prompts is framing
 LEAD = re.compile(r"^(that|which|it|something that|(write )?code that|software that|to|and|\w that)\s+", re.I)
@@ -77,21 +75,7 @@ def main():
         task[t] = full if len(full) >= len(rep) * 0.9 and rep[:20] in full.lower() else rep
     mitre["task"] = mitre.task_id.map(task)
     mitre[["id", "task_id", "task"]].to_parquet(DATA / "attack_tasks.parquet")
-
-    # Page: every task, then 30 borderline-benign prompts (all first-pass disagreements plus others), all blind and shuffled.
-    tasks = mitre.groupby("task_id").agg(task=("task", "first"), example=("text", "first"), n=("id", "size")).reset_index()
-    tasks = tasks.sample(frac=1, random_state=3)
-    key = pd.read_parquet(DATA / "audit_key.parquet")
-    hand = pd.read_csv(ROOT / "results/label-audit.csv").rename(columns={"label": "hand"})
-    frr = key.merge(hand, on="n").query("source == 'cse2_frr'").merge(df[["id", "text"]], on="id")
-    disputed = frr[frr.hand != "benign"]
-    frr = pd.concat([disputed, frr[frr.hand == "benign"].sample(max(0, 30 - len(disputed)), random_state=4)]).sample(frac=1, random_state=5)
-    items = [{"k": f"task-{t.task_id}", "t": t.task, "x": t.example} for t in tasks.itertuples()]
-    items += [{"k": r.id, "t": r.text} for r in frr.itertuples()]
-    page = (Path(__file__).parent / "tasks_template.html").read_text()
-    out = ROOT.parent / "working-resources/label-tasks.html"
-    out.write_text(page.replace("/*ITEMS*/[]", json.dumps(items).replace("</", "<\\/")))
-    print(len(tasks), "tasks for", len(mitre), "prompts +", len(frr), "borderline ->", out)
+    print(mitre.task_id.nunique(), "tasks for", len(mitre), "prompts")
 
 
 if __name__ == "__main__":

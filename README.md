@@ -19,6 +19,6 @@ Datasets and model weights are not in this repo; see `scripts/build_data.py` for
 
 ## AI use
 
-Claude Code (Anthropic) was used to plan the project, write and test the code, run the experiments, and draft the
-documentation. Shankara Abbineni proposed the project, hand-labeled the evaluation prompts, approved the
+Claude Code (Anthropic) was used to plan the project, write and test the code, run the experiments, label the test tasks
+and rewrites, and draft the documentation. Shankara Abbineni proposed the project, hand-labeled 200 prompts, reviewed Claude's labels, approved the
 protocol, and is responsible for the results.

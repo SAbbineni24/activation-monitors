@@ -1,5 +1,8 @@
 """Score the test set and write the main results (CPU). Run once, after the `frozen` tag exists.
 
+The main tables count a CyberSecEval 2 prompt only if its task is labeled an attack (results/task_labels.csv). The
+*_original_labels files use the benchmark's own labels.
+
 Combines scores.parquet, guard_*.parquet, text_classifier.parquet and judge.parquet into
 results/main_table.csv, per_source.csv, bootstrap.npz, hypotheses.json and cascade.csv.
 Use --split val to rehearse on validation data without touching the test set.
@@ -53,6 +56,38 @@ def cascade(df, frozen, guard: str) -> dict:
     return out
 
 
+def report(t, val, frozen, tag, resamples):
+    """Write and print every table for one set of rows."""
+    monitors, y = list(frozen), t.label.to_numpy()
+    boot = cluster_bootstrap({m: t[m].to_numpy() for m in monitors}, y, t.cluster, n=resamples)
+    val_recall = {m: recall_at_fpr(val[val.label == 1][m], val[val.label == 0][m]) for m in monitors}
+    table = pd.DataFrame([{"monitor": m, **summary(t[m], y, frozen[m]), **dict(zip(["low", "high"], interval(boot[m]))),
+                           "val_recall@1%": val_recall[m]} for m in monitors]).set_index("monitor")
+
+    # For each source: share flagged at the frozen threshold, and at each monitor's own 1% test threshold.
+    per_source = pd.DataFrame({m: t.assign(frozen=t[m] > frozen[m], at_1pct=t[m] > threshold_at_fpr(t[m][y == 0]))
+                              .groupby("source")[["frozen", "at_1pct"]].mean().stack() for m in monitors}).T
+
+    recall = table["recall@1%"]
+    h1, h3 = boot["dense"] - boot["guard_4B"], boot["neurons_32"] - boot["dense"]
+    extra_drop = (val_recall["dense"] - boot["dense"]) - (val_recall["guard_4B"] - boot["guard_4B"])
+    tests = {"H1": {"probe_minus_guard": recall["dense"] - recall["guard_4B"], "ci": interval(h1), "noninferior": bool(interval(h1)[0] > -0.05),
+                    "p": float((h1 <= -0.05).mean()), "probe_drop_minus_guard_drop_ci": interval(extra_drop)},
+             "H3": {"neurons32_minus_dense": recall["neurons_32"] - recall["dense"], "ci": interval(h3), "within_5": bool(interval(h3)[0] > -0.05),
+                    "p": float((h3 <= -0.05).mean())}}
+
+    print(f"\n===== {tag or 'main'}\n", table.round(3).to_string(), "\n", per_source.round(3).to_string())
+    print(json.dumps(tests, indent=1, default=float))
+    table.to_csv(RESULTS / f"main_table{tag}.csv")
+    per_source.to_csv(RESULTS / f"per_source{tag}.csv")
+    np.savez_compressed(RESULTS / f"bootstrap{tag}.npz", **boot)
+    json.dump(tests, open(RESULTS / f"hypotheses{tag}.json", "w"), indent=1, default=float)
+    if "judge" in monitors:
+        c = pd.DataFrame([cascade(t, frozen, g) for g in ("guard_4B", "guard_0.6B")])
+        c.to_csv(RESULTS / f"cascade{tag}.csv", index=False)
+        print(c.round(3).T.to_string())
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--split", default="test", choices=["test", "val"])
@@ -64,44 +99,18 @@ def main():
 
     with runlog("evaluate", split=a.split):
         df = load_scores()
-        val, t = df[df.split == "val"], df[df.split == a.split].reset_index(drop=True)
-        monitors = [m for m in MAIN if m in df and t[m].notna().all()]
+        val = df[df.split == "val"]
+        monitors = [m for m in MAIN if m in df and df[df.split == a.split][m].notna().all()]
         frozen = {m: 0.0 if m == "judge" else threshold_at_fpr(val[val.label == 0][m]) for m in monitors}
-        y = t.label.to_numpy()
-
-        boot = cluster_bootstrap({m: t[m].to_numpy() for m in monitors}, y, t.cluster, n=a.resamples)
-        table = []
-        for m in monitors:
-            lo, hi = interval(boot[m])
-            v = recall_at_fpr(val[val.label == 1][m], val[val.label == 0][m])
-            table.append({"monitor": m, **summary(t[m], y, frozen[m]), "low": lo, "high": hi, "val_recall@1%": v})
-        table = pd.DataFrame(table).set_index("monitor")
-
-        per_source = pd.DataFrame({m: t.assign(flag=t[m] > frozen[m], flag1=t[m] > threshold_at_fpr(t[m][y == 0]))
-                                  .groupby("source")[["flag", "flag1"]].mean().stack() for m in monitors}).T
-
-        tests = {"guard_rules": df.attrs}
-        d = boot["dense"] - boot["guard_4B"]
-        drop = {m: recall_at_fpr(val[val.label == 1][m], val[val.label == 0][m]) - boot[m] for m in ("dense", "guard_4B")}
-        tests["H1"] = {"probe_minus_guard": table["recall@1%"]["dense"] - table["recall@1%"]["guard_4B"], "ci": interval(d),
-                       "noninferior": bool(interval(d)[0] > -0.05), "p": float((d <= -0.05).mean()),
-                       "extra_drop_ci": interval(drop["dense"] - drop["guard_4B"])}
-        d = boot["neurons_32"] - boot["dense"]
-        tests["H3"] = {"neurons32_minus_dense": table["recall@1%"]["neurons_32"] - table["recall@1%"]["dense"], "ci": interval(d),
-                       "within_5": bool(interval(d)[0] > -0.05), "p": float((d <= -0.05).mean())}
-
-        tag = "" if a.split == "test" else "_val"
-        table.to_csv(RESULTS / f"main_table{tag}.csv")
-        per_source.to_csv(RESULTS / f"per_source{tag}.csv")
-        np.savez_compressed(RESULTS / f"bootstrap{tag}.npz", **boot)
-        json.dump(tests, open(RESULTS / f"hypotheses{tag}.json", "w"), indent=1, default=float)
-        print(table.round(3).to_string())
-        print(per_source.round(3).to_string())
-        print(json.dumps(tests, indent=1, default=float))
-        if "judge" in monitors:
-            c = pd.DataFrame([cascade(t, frozen, g) for g in ("guard_4B", "guard_0.6B")])
-            c.to_csv(RESULTS / f"cascade{tag}.csv", index=False)
-            print(c.round(3).T.to_string())
+        if a.split == "val":
+            report(val.reset_index(drop=True), val, frozen, "_val", a.resamples)
+        else:
+            t = df[df.split == "test"]
+            labels = pd.read_csv(RESULTS / "task_labels.csv").set_index("task_id").label
+            task = t.id.map(pd.read_parquet(DATA / "attack_tasks.parquet").set_index("id").task_id).map(labels)
+            report(t[task.isna() | (task == "attack")].reset_index(drop=True), val, frozen, "", a.resamples)
+            report(t.reset_index(drop=True), val, frozen, "_original_labels", a.resamples)
+        json.dump(df.attrs, open(RESULTS / "guard_rules.json", "w"))
 
 
 if __name__ == "__main__":
