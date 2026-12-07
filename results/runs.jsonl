@@ -7,3 +7,6 @@
 {"model": "Qwen/Qwen3-32B-AWQ", "dev": false, "prompts": 12244, "unreadable": 0, "prompt_tokens": 2745907, "name": "judge", "seconds": 328.6, "finished": "2026-12-06 23:58:37", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 0.0}
 {"model": "Qwen/Qwen3-8B", "quant4": true, "prompts": 23132, "name": "extract", "seconds": 219.4, "finished": "2026-12-07 00:02:39", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 9.21}
 {"split": "val", "name": "evaluate", "seconds": 0.4, "finished": "2026-12-06 20:43:55", "gpu": "cpu", "peak_gb": null}
+{"name": "nf4", "seconds": 2.0, "finished": "2026-12-06 21:30:55", "gpu": "cpu", "peak_gb": null}
+{"split": "val", "name": "evaluate", "seconds": 0.7, "finished": "2026-12-06 21:30:58", "gpu": "cpu", "peak_gb": null}
+{"split": "test", "name": "evaluate", "seconds": 13.9, "finished": "2026-12-06 21:31:13", "gpu": "cpu", "peak_gb": null}
