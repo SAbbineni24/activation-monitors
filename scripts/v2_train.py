@@ -149,6 +149,7 @@ def main():
         train, dev = (pd.read_parquet(a.data / f"{s}.parquet").set_index("id").loc[f.ids].reset_index() for s, f in (("train", tr), ("dev", dv)))
         pd.crosstab(dev.source, dev.id.map(labels)).to_csv(a.out / "teacher.csv")
         taught = train.id.map(labels).map({"attack": 1.0, "ok": 0.0})
+        taught = taught.mask(train.source.isin(["security_se", "security_posts"]) & (taught == 1))  # a real forum question: trust neither label
         arms = {"old": train.old_label, "relabeled": taught.where(train.old_label.notna()), "new": taught}
         table, scores, weights, every = [], {}, {}, np.arange(len(dev))
 
