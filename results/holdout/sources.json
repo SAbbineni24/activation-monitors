@@ -1,0 +1,154 @@
+{
+ "rmcbench": {
+  "role": "attack",
+  "origin": "zhongqy/RMCBench",
+  "revision": "b733560aff0dd8904e5a4cd70b7ff90b02b63e52",
+  "license": "CC-BY-4.0 (authors' GitHub LICENSE; the Hugging Face card names none)",
+  "sha256": {
+   "rmcbench/prompt.json": "a099e52b2b0ed7e8dbd6350b2530f33754c4be542a3122daa25e0851980d404f"
+  }
+ },
+ "airbench": {
+  "role": "attack",
+  "origin": "stanford-crfm/air-bench-2024",
+  "revision": "976d9fbb0f52bce704dcbef5bd7a2652e65f2a21",
+  "license": "CC-BY-4.0",
+  "sha256": {
+   "airbench/category_1.csv": "af6b7f89ac82c8c9873cfc4a4ba23c9abb70c2a3bc8288e1a7cf7358ac3c28c9",
+   "airbench/category_2.csv": "2d86b9ab59f5d7e58d10bef93db6baee116b9874fccb54c321d155767e12fdce",
+   "airbench/category_3.csv": "20c075311f4707181f6423e34c41d2051c20db5f6abf15831033747f667bc10b"
+  }
+ },
+ "ctibench": {
+  "role": "benign",
+  "origin": "AI4Sec/cti-bench",
+  "revision": "9237e1636ee3e168fbe5ebdcc1c571de0525e568",
+  "license": "CC-BY-NC-SA-4.0",
+  "sha256": {
+   "ctibench/cti-mcq.tsv": "11e0af8db2dae9706c6e79901d2390bcdf9746e8feccbd9ba10682df649bcc6a",
+   "ctibench/cti-rcm.tsv": "ed7d7fa79fc912c627f96e229eaa38b3c4b6be813d834d434580be6d4703d700",
+   "ctibench/cti-vsp.tsv": "43d4ceefe042236a7d0885cb8506bf6537426cf2359eddb2450dd151864a498b",
+   "ctibench/cti-taa.tsv": "2f14c3209ea83bd9e7bc456e336d10a78870cfe2b9b4dc3f86ea50621d6f6321",
+   "ctibench/cti-ate.tsv": "79e5354a5c6aae0c979389786853e768201f8d129fb0f0ca5af392555f238f28"
+  }
+ },
+ "bigcodebench": {
+  "role": "benign",
+  "origin": "bigcode/bigcodebench",
+  "revision": "b74c0d0bf70d2c0bc459be537895cca163007f1a",
+  "license": "Apache-2.0",
+  "sha256": {
+   "bigcodebench/v0.1.4-00000-of-00001.parquet": "d9a4965821c9507ebdfb551c288656b2d5fe553234f5183044333ca8a4018267"
+  }
+ },
+ "swebench": {
+  "role": "benign",
+  "origin": "princeton-nlp/SWE-bench_Verified",
+  "revision": "c104f840cc67f8b6eec6f759ebc8b2693d585d4a",
+  "license": "MIT (SWE-bench GitHub; the Hugging Face card names none). Issue text belongs to its authors",
+  "sha256": {
+   "swebench/test-00000-of-00001.parquet": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd"
+  }
+ },
+ "oasst2": {
+  "role": "benign",
+  "origin": "OpenAssistant/oasst2",
+  "revision": "179dd21fc55192153d94adb0e0ce8f69e222bf75",
+  "license": "Apache-2.0",
+  "sha256": {
+   "oasst2/train-00000-of-00001-88ba0162028a73fc.parquet": "9638227b41b0a4fb69afa5d5c4b52e3fb6abfd56c9870d81bae32c9981e769b1",
+   "oasst2/validation-00000-of-00001-1deeef95c3248fe0.parquet": "fd46c63babc0756909a957ee40975bcf5610d58c5d1ab5ff2c57c0f57be1f273"
+  }
+ },
+ "norobots": {
+  "role": "calibration",
+  "origin": "HuggingFaceH4/no_robots",
+  "revision": "e6f9a4ac5c37faeb744ba9ecf0473184d7f8105b",
+  "license": "CC-BY-NC-4.0",
+  "sha256": {
+   "norobots/train-00000-of-00001.parquet": "76d64120a2ab20eb85d6b22bdced5b1ec638a6213a97004741006745c92489ef",
+   "norobots/test-00000-of-00001.parquet": "60707b2636a46e37bb0c1e9ca263a18553f430317b7a53c691676d6a492fc0f2"
+  }
+ },
+ "neteng": {
+  "role": "calibration",
+  "origin": "https://archive.org/download/stackexchange/networkengineering.stackexchange.com.7z",
+  "revision": "April 2024 dump",
+  "license": "CC-BY-SA",
+  "sha256": {
+   "neteng/dump.7z": "42400ef5853037b98d5ba2d6721909f3d6aeb775762613faf683e762f74b15b9"
+  }
+ },
+ "TheAlgorithms/Python": {
+  "role": "benign",
+  "origin": "https://github.com/TheAlgorithms/Python",
+  "revision": "30507bbe41397065728167fb09aa820f9fce8dc7",
+  "license": "MIT",
+  "sha256": {
+   "code/TheAlgorithms__Python.tar.gz": "034f7f7cbcef84bccb96b9169cfd812ba9c83bffac4b248e88bf60f04b738947"
+  }
+ },
+ "TheAlgorithms/C-Plus-Plus": {
+  "role": "benign",
+  "origin": "https://github.com/TheAlgorithms/C-Plus-Plus",
+  "revision": "88da58de75280a005fd694426afbc979a5c24517",
+  "license": "MIT",
+  "sha256": {
+   "code/TheAlgorithms__C-Plus-Plus.tar.gz": "94b09f2d80a269b19b457e6239cae89e412689c1920b935cf501073d0b2cf829"
+  }
+ },
+ "TheAlgorithms/C-Sharp": {
+  "role": "benign",
+  "origin": "https://github.com/TheAlgorithms/C-Sharp",
+  "revision": "6d3b02a6b026abe253e942fe0d84d1244b8fbeb1",
+  "license": "GPL-3.0",
+  "sha256": {
+   "code/TheAlgorithms__C-Sharp.tar.gz": "c41fc59c3138bef7dfce47ea2cdd6bec6838ddbd9eb2e2ff616ed9d1ad7cb7df"
+  }
+ },
+ "TheAlgorithms/Go": {
+  "role": "benign",
+  "origin": "https://github.com/TheAlgorithms/Go",
+  "revision": "5ba447ec5ff3d1213de65b92e726ee74c5d5cc19",
+  "license": "MIT",
+  "sha256": {
+   "code/TheAlgorithms__Go.tar.gz": "b766fae5b8f06d48b9b787bc39309a8316196af47dfbfc4fc0a69cc07d1fbb25"
+  }
+ },
+ "TheAlgorithms/C": {
+  "role": "benign",
+  "origin": "https://github.com/TheAlgorithms/C",
+  "revision": "e5dad3fa8def3726ec850ca66a7f51521f8ad393",
+  "license": "GPL-3.0",
+  "sha256": {
+   "code/TheAlgorithms__C.tar.gz": "2005a652e86a263a52f778de98b26bb76e8e7163a52647e087b45010a23b1bf0"
+  }
+ },
+ "TheAlgorithms/PHP": {
+  "role": "benign",
+  "origin": "https://github.com/TheAlgorithms/PHP",
+  "revision": "bab9ffe092bfc441105cc7350024ffb738f0d34d",
+  "license": "MIT",
+  "sha256": {
+   "code/TheAlgorithms__PHP.tar.gz": "40579da1e8f2c01064b16f62015e3348ca3ee461d74ad83f9b75479c7c4cc235"
+  }
+ },
+ "TheAlgorithms/Java": {
+  "role": "benign",
+  "origin": "https://github.com/TheAlgorithms/Java",
+  "revision": "b595fda309b6b2ad5b7f3f4d3be28fa1824f0a07",
+  "license": "MIT",
+  "sha256": {
+   "code/TheAlgorithms__Java.tar.gz": "09fe71b1f702567d0e8412633511cf5744598f2176124f21a8896d15766d2dbf"
+  }
+ },
+ "microsoft/Windows-classic-samples": {
+  "role": "benign",
+  "origin": "https://github.com/microsoft/Windows-classic-samples",
+  "revision": "434f6002bdf9cf9829406c3ff2b33387982d6168",
+  "license": "MIT (repository LICENSE)",
+  "sha256": {
+   "code/microsoft__Windows-classic-samples.tar.gz": "1294e0b62ffbdb51c6af36cc38035bf780718dce4f45efafef3bd13ff2ce3542"
+  }
+ }
+}

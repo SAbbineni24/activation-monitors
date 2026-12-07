@@ -1,0 +1,18 @@
+{
+ "primary": {
+  "attacks": 455,
+  "attack_groups": 178,
+  "attack_sources": 2,
+  "max_source_share": 0.6044,
+  "benign": 3837,
+  "calibration_benign": 1716,
+  "calibration_over_512_share": 0.2564
+ },
+ "long": {
+  "attacks": 96,
+  "attack_groups": 32,
+  "benign": 525
+ },
+ "primary_met": true,
+ "long_met": false
+}

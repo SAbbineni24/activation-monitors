@@ -1,0 +1,43 @@
+{
+ "usable": {
+  "neteng": 14344,
+  "norobots": 9150,
+  "oasst2": 4890,
+  "ordinary_code": 4652,
+  "cti_mcq": 2500,
+  "bigcodebench": 1140,
+  "cti_rcm": 500,
+  "cti_vsp": 500,
+  "swebench": 500,
+  "rmcbench": 435,
+  "airbench": 222,
+  "cti_ate": 60,
+  "cti_taa": 50
+ },
+ "over_max_tokens": {
+  "neteng": 25,
+  "ordinary_code": 2
+ },
+ "like_existing_prompt": {
+  "oasst2": 10,
+  "norobots": 8,
+  "neteng": 4
+ },
+ "near_duplicate_of_other_class": {},
+ "calibration_like_holdout": {},
+ "sampled": {
+  "oasst2": 1264,
+  "neteng": 860,
+  "norobots": 860,
+  "cti_mcq": 520,
+  "swebench": 500,
+  "rmcbench": 433,
+  "ordinary_code": 420,
+  "bigcodebench": 403,
+  "cti_rcm": 310,
+  "cti_vsp": 310,
+  "airbench": 222,
+  "cti_ate": 60,
+  "cti_taa": 50
+ }
+}

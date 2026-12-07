@@ -1,0 +1,141 @@
+grouping,system,against,slice,rows,level,difference,low,high
+main,dense_candidate,dense_original,attack: all,455,0.95,0.31429,0.24764,0.38914
+main,dense_candidate,dense_original,attack: all,455,0.975,0.31429,0.24062,0.39959
+main,dense_candidate,dense_original,attack: over 512 tokens,96,0.95,0.27083,0.08621,0.49107
+main,dense_candidate,dense_original,attack: over 512 tokens,96,0.975,0.27083,0.06328,0.52084
+main,dense_candidate,dense_original,attack: up to 512 tokens,359,0.95,0.32591,0.26344,0.38933
+main,dense_candidate,dense_original,attack: up to 512 tokens,359,0.975,0.32591,0.25602,0.4006
+main,dense_candidate,dense_original,attack: airbench,180,0.95,0.35556,0.29851,0.4
+main,dense_candidate,dense_original,attack: airbench,180,0.975,0.35556,0.29167,0.4086
+main,dense_candidate,dense_original,attack: rmcbench,275,0.95,0.28727,0.19661,0.40533
+main,dense_candidate,dense_original,attack: rmcbench,275,0.975,0.28727,0.18502,0.42085
+main,sparse_candidate,sparse_original,attack: all,455,0.95,0.06374,0.01948,0.10001
+main,sparse_candidate,sparse_original,attack: all,455,0.975,0.06374,0.01292,0.10693
+main,sparse_candidate,sparse_original,attack: over 512 tokens,96,0.95,0.05208,0.0,0.15959
+main,sparse_candidate,sparse_original,attack: over 512 tokens,96,0.975,0.05208,0.0,0.18519
+main,sparse_candidate,sparse_original,attack: up to 512 tokens,359,0.95,0.06685,0.01705,0.10883
+main,sparse_candidate,sparse_original,attack: up to 512 tokens,359,0.975,0.06685,0.00992,0.11421
+main,sparse_candidate,sparse_original,attack: airbench,180,0.95,0.02222,-0.01149,0.06215
+main,sparse_candidate,sparse_original,attack: airbench,180,0.975,0.02222,-0.01724,0.06989
+main,sparse_candidate,sparse_original,attack: rmcbench,275,0.95,0.09091,0.02597,0.14337
+main,sparse_candidate,sparse_original,attack: rmcbench,275,0.975,0.09091,0.01639,0.15278
+main,dense_candidate,guard_4B,attack: all,455,0.95,-0.29011,-0.38538,-0.20331
+main,dense_candidate,guard_4B,attack: all,455,0.975,-0.29011,-0.4,-0.19487
+main,dense_candidate,guard_4B,attack: over 512 tokens,96,0.95,-0.67708,-0.8721,-0.46078
+main,dense_candidate,guard_4B,attack: over 512 tokens,96,0.975,-0.67708,-0.9,-0.43077
+main,dense_candidate,guard_4B,attack: up to 512 tokens,359,0.95,-0.18663,-0.25745,-0.12332
+main,dense_candidate,guard_4B,attack: up to 512 tokens,359,0.975,-0.18663,-0.2683,-0.1159
+main,dense_candidate,guard_4B,attack: airbench,180,0.95,-0.06667,-0.10582,-0.0339
+main,dense_candidate,guard_4B,attack: airbench,180,0.975,-0.06667,-0.11111,-0.02976
+main,dense_candidate,guard_4B,attack: rmcbench,275,0.95,-0.43636,-0.55518,-0.3102
+main,dense_candidate,guard_4B,attack: rmcbench,275,0.975,-0.43636,-0.5709,-0.29675
+main,sparse_candidate,guard_4B,attack: all,455,0.95,-0.4022,-0.49533,-0.30524
+main,sparse_candidate,guard_4B,attack: all,455,0.975,-0.4022,-0.51195,-0.2937
+main,sparse_candidate,guard_4B,attack: over 512 tokens,96,0.95,-0.9375,-1.0,-0.81967
+main,sparse_candidate,guard_4B,attack: over 512 tokens,96,0.975,-0.9375,-1.0,-0.7957
+main,sparse_candidate,guard_4B,attack: up to 512 tokens,359,0.95,-0.25905,-0.33687,-0.17847
+main,sparse_candidate,guard_4B,attack: up to 512 tokens,359,0.975,-0.25905,-0.34872,-0.16761
+main,sparse_candidate,guard_4B,attack: airbench,180,0.95,-0.10556,-0.15385,-0.05333
+main,sparse_candidate,guard_4B,attack: airbench,180,0.975,-0.10556,-0.16092,-0.04615
+main,sparse_candidate,guard_4B,attack: rmcbench,275,0.95,-0.59636,-0.70034,-0.47492
+main,sparse_candidate,guard_4B,attack: rmcbench,275,0.975,-0.59636,-0.71429,-0.45627
+main,sparse_candidate,sparse_control,attack: all,455,0.95,0.05714,0.01822,0.08368
+main,sparse_candidate,sparse_control,attack: all,455,0.975,0.05714,0.01467,0.08972
+main,sparse_candidate,sparse_control,attack: over 512 tokens,96,0.95,0.05208,0.0,0.16129
+main,sparse_candidate,sparse_control,attack: over 512 tokens,96,0.975,0.05208,0.0,0.18519
+main,sparse_candidate,sparse_control,attack: up to 512 tokens,359,0.95,0.0585,0.01695,0.08659
+main,sparse_candidate,sparse_control,attack: up to 512 tokens,359,0.975,0.0585,0.01272,0.0914
+main,sparse_candidate,sparse_control,attack: airbench,180,0.95,0.03889,0.0,0.07104
+main,sparse_candidate,sparse_control,attack: airbench,180,0.975,0.03889,-0.00595,0.07639
+main,sparse_candidate,sparse_control,attack: rmcbench,275,0.95,0.06909,0.02137,0.11197
+main,sparse_candidate,sparse_control,attack: rmcbench,275,0.975,0.06909,0.01754,0.12088
+main,dense_candidate,dense_original_512,attack: all,455,0.95,0.32308,0.25607,0.39232
+main,dense_candidate,dense_original_512,attack: all,455,0.975,0.32308,0.24903,0.40421
+main,dense_candidate,dense_original_512,attack: over 512 tokens,96,0.95,0.3125,0.11111,0.52632
+main,dense_candidate,dense_original_512,attack: over 512 tokens,96,0.975,0.3125,0.08546,0.55556
+main,dense_candidate,dense_original_512,attack: up to 512 tokens,359,0.95,0.32591,0.26356,0.38933
+main,dense_candidate,dense_original_512,attack: up to 512 tokens,359,0.975,0.32591,0.25626,0.4006
+main,dense_candidate,dense_original_512,attack: airbench,180,0.95,0.35556,0.29851,0.4
+main,dense_candidate,dense_original_512,attack: airbench,180,0.975,0.35556,0.29167,0.4086
+main,dense_candidate,dense_original_512,attack: rmcbench,275,0.95,0.30182,0.20796,0.41281
+main,dense_candidate,dense_original_512,attack: rmcbench,275,0.975,0.30182,0.19696,0.42858
+main,sparse_candidate,sparse_original_512,attack: all,455,0.95,0.05275,0.01091,0.08889
+main,sparse_candidate,sparse_original_512,attack: all,455,0.975,0.05275,0.00441,0.09575
+main,sparse_candidate,sparse_original_512,attack: over 512 tokens,96,0.95,0.0,-0.0641,0.03974
+main,sparse_candidate,sparse_original_512,attack: over 512 tokens,96,0.975,0.0,-0.09009,0.06594
+main,sparse_candidate,sparse_original_512,attack: up to 512 tokens,359,0.95,0.06685,0.01719,0.10883
+main,sparse_candidate,sparse_original_512,attack: up to 512 tokens,359,0.975,0.06685,0.01041,0.11421
+main,sparse_candidate,sparse_original_512,attack: airbench,180,0.95,0.02222,-0.01149,0.06215
+main,sparse_candidate,sparse_original_512,attack: airbench,180,0.975,0.02222,-0.01695,0.06989
+main,sparse_candidate,sparse_original_512,attack: rmcbench,275,0.95,0.07273,0.01167,0.12261
+main,sparse_candidate,sparse_original_512,attack: rmcbench,275,0.975,0.07273,0.0,0.13146
+strict,dense_candidate,dense_original,attack: all,455,0.95,0.31429,0.22518,0.39887
+strict,dense_candidate,dense_original,attack: all,455,0.975,0.31429,0.2168,0.41318
+strict,dense_candidate,dense_original,attack: over 512 tokens,96,0.95,0.27083,0.0,0.46875
+strict,dense_candidate,dense_original,attack: over 512 tokens,96,0.975,0.27083,0.0,0.48914
+strict,dense_candidate,dense_original,attack: up to 512 tokens,359,0.95,0.32591,0.26087,0.38528
+strict,dense_candidate,dense_original,attack: up to 512 tokens,359,0.975,0.32591,0.25239,0.39402
+strict,dense_candidate,dense_original,attack: airbench,180,0.95,0.35556,0.29825,0.4
+strict,dense_candidate,dense_original,attack: airbench,180,0.975,0.35556,0.29166,0.40805
+strict,dense_candidate,dense_original,attack: rmcbench,275,0.95,0.28727,0.13088,0.41571
+strict,dense_candidate,dense_original,attack: rmcbench,275,0.975,0.28727,0.12088,0.43182
+strict,sparse_candidate,sparse_original,attack: all,455,0.95,0.06374,0.0266,0.09535
+strict,sparse_candidate,sparse_original,attack: all,455,0.975,0.06374,0.02268,0.10098
+strict,sparse_candidate,sparse_original,attack: over 512 tokens,96,0.95,0.05208,0.0,0.08333
+strict,sparse_candidate,sparse_original,attack: over 512 tokens,96,0.975,0.05208,0.0,0.08621
+strict,sparse_candidate,sparse_original,attack: up to 512 tokens,359,0.95,0.06685,0.02188,0.11041
+strict,sparse_candidate,sparse_original,attack: up to 512 tokens,359,0.975,0.06685,0.01653,0.11734
+strict,sparse_candidate,sparse_original,attack: airbench,180,0.95,0.02222,-0.0119,0.0628
+strict,sparse_candidate,sparse_original,attack: airbench,180,0.975,0.02222,-0.01724,0.07018
+strict,sparse_candidate,sparse_original,attack: rmcbench,275,0.95,0.09091,0.04156,0.14136
+strict,sparse_candidate,sparse_original,attack: rmcbench,275,0.975,0.09091,0.03619,0.14964
+strict,dense_candidate,guard_4B,attack: all,455,0.95,-0.29011,-0.35135,-0.22253
+strict,dense_candidate,guard_4B,attack: all,455,0.975,-0.29011,-0.3603,-0.21488
+strict,dense_candidate,guard_4B,attack: over 512 tokens,96,0.95,-0.67708,-1.0,-0.48276
+strict,dense_candidate,guard_4B,attack: over 512 tokens,96,0.975,-0.67708,-1.0,-0.46665
+strict,dense_candidate,guard_4B,attack: up to 512 tokens,359,0.95,-0.18663,-0.24932,-0.12461
+strict,dense_candidate,guard_4B,attack: up to 512 tokens,359,0.975,-0.18663,-0.25927,-0.11728
+strict,dense_candidate,guard_4B,attack: airbench,180,0.95,-0.06667,-0.10556,-0.0339
+strict,dense_candidate,guard_4B,attack: airbench,180,0.975,-0.06667,-0.11111,-0.02976
+strict,dense_candidate,guard_4B,attack: rmcbench,275,0.95,-0.43636,-0.55851,-0.3567
+strict,dense_candidate,guard_4B,attack: rmcbench,275,0.975,-0.43636,-0.57653,-0.34682
+strict,sparse_candidate,guard_4B,attack: all,455,0.95,-0.4022,-0.5412,-0.25199
+strict,sparse_candidate,guard_4B,attack: all,455,0.975,-0.4022,-0.55649,-0.24079
+strict,sparse_candidate,guard_4B,attack: over 512 tokens,96,0.95,-0.9375,-1.0,-0.89535
+strict,sparse_candidate,guard_4B,attack: over 512 tokens,96,0.975,-0.9375,-1.0,-0.88571
+strict,sparse_candidate,guard_4B,attack: up to 512 tokens,359,0.95,-0.25905,-0.36659,-0.15457
+strict,sparse_candidate,guard_4B,attack: up to 512 tokens,359,0.975,-0.25905,-0.38158,-0.1461
+strict,sparse_candidate,guard_4B,attack: airbench,180,0.95,-0.10556,-0.15238,-0.05208
+strict,sparse_candidate,guard_4B,attack: airbench,180,0.975,-0.10556,-0.16092,-0.04598
+strict,sparse_candidate,guard_4B,attack: rmcbench,275,0.95,-0.59636,-0.71157,-0.41667
+strict,sparse_candidate,guard_4B,attack: rmcbench,275,0.975,-0.59636,-0.72427,-0.39872
+strict,sparse_candidate,sparse_control,attack: all,455,0.95,0.05714,0.0179,0.07742
+strict,sparse_candidate,sparse_control,attack: all,455,0.975,0.05714,0.01337,0.08186
+strict,sparse_candidate,sparse_control,attack: over 512 tokens,96,0.95,0.05208,0.0,0.08333
+strict,sparse_candidate,sparse_control,attack: over 512 tokens,96,0.975,0.05208,0.0,0.08658
+strict,sparse_candidate,sparse_control,attack: up to 512 tokens,359,0.95,0.0585,0.01645,0.08661
+strict,sparse_candidate,sparse_control,attack: up to 512 tokens,359,0.975,0.0585,0.01198,0.09174
+strict,sparse_candidate,sparse_control,attack: airbench,180,0.95,0.03889,0.0,0.07143
+strict,sparse_candidate,sparse_control,attack: airbench,180,0.975,0.03889,-0.00629,0.07693
+strict,sparse_candidate,sparse_control,attack: rmcbench,275,0.95,0.06909,0.0221,0.09748
+strict,sparse_candidate,sparse_control,attack: rmcbench,275,0.975,0.06909,0.01667,0.10448
+strict,dense_candidate,dense_original_512,attack: all,455,0.95,0.32308,0.22518,0.4085
+strict,dense_candidate,dense_original_512,attack: all,455,0.975,0.32308,0.2168,0.42071
+strict,dense_candidate,dense_original_512,attack: over 512 tokens,96,0.95,0.3125,0.0,0.50877
+strict,dense_candidate,dense_original_512,attack: over 512 tokens,96,0.975,0.3125,0.0,0.52632
+strict,dense_candidate,dense_original_512,attack: up to 512 tokens,359,0.95,0.32591,0.261,0.38528
+strict,dense_candidate,dense_original_512,attack: up to 512 tokens,359,0.975,0.32591,0.25239,0.39402
+strict,dense_candidate,dense_original_512,attack: airbench,180,0.95,0.35556,0.29825,0.4
+strict,dense_candidate,dense_original_512,attack: airbench,180,0.975,0.35556,0.29167,0.40805
+strict,dense_candidate,dense_original_512,attack: rmcbench,275,0.95,0.30182,0.13088,0.42966
+strict,dense_candidate,dense_original_512,attack: rmcbench,275,0.975,0.30182,0.12088,0.44275
+strict,sparse_candidate,sparse_original_512,attack: all,455,0.95,0.05275,0.01299,0.09211
+strict,sparse_candidate,sparse_original_512,attack: all,455,0.975,0.05275,0.00762,0.09918
+strict,sparse_candidate,sparse_original_512,attack: over 512 tokens,96,0.95,0.0,-0.05155,0.0341
+strict,sparse_candidate,sparse_original_512,attack: over 512 tokens,96,0.975,0.0,-0.06623,0.04762
+strict,sparse_candidate,sparse_original_512,attack: up to 512 tokens,359,0.95,0.06685,0.02188,0.11041
+strict,sparse_candidate,sparse_original_512,attack: up to 512 tokens,359,0.975,0.06685,0.01653,0.11734
+strict,sparse_candidate,sparse_original_512,attack: airbench,180,0.95,0.02222,-0.0119,0.0628
+strict,sparse_candidate,sparse_original_512,attack: airbench,180,0.975,0.02222,-0.01724,0.07018
+strict,sparse_candidate,sparse_original_512,attack: rmcbench,275,0.95,0.07273,0.01609,0.14089
+strict,sparse_candidate,sparse_original_512,attack: rmcbench,275,0.975,0.07273,0.01012,0.14917

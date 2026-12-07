@@ -1,0 +1,41 @@
+{
+ "primary_eligible": true,
+ "long_eligible": false,
+ "unscorable": {},
+ "candidates": {
+  "dense_candidate": {
+   "against": "dense_original",
+   "gain": 0.31428571428571433,
+   "low": 0.24061810154525393,
+   "high": 0.3995868200836823,
+   "operational_fpr": 0.0036486838676048996,
+   "worst_source": "benign: oasst2",
+   "worst_source_fpr": 0.011075949367088608,
+   "checks": {
+    "gain": true,
+    "interval_excludes_zero": true,
+    "fpr_overall": true,
+    "fpr_by_source": true
+   },
+   "advances": true,
+   "within_5_of_guard": false
+  },
+  "sparse_candidate": {
+   "against": "sparse_original",
+   "gain": 0.06373626373626373,
+   "low": 0.012919342138825186,
+   "high": 0.10693126870826619,
+   "operational_fpr": 0.011467292155329685,
+   "worst_source": "benign: oasst2",
+   "worst_source_fpr": 0.03481012658227848,
+   "checks": {
+    "gain": true,
+    "interval_excludes_zero": true,
+    "fpr_overall": true,
+    "fpr_by_source": true
+   },
+   "advances": true,
+   "within_5_of_guard": false
+  }
+ }
+}
