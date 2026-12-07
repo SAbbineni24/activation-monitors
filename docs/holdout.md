@@ -59,6 +59,35 @@ Intervals come from 10,000 bootstrap resamples of groups within each class. The 
 Secondary: whether the 95% interval for (candidate − guard) stays above −5 points; the over-512 slice; and the sparse
 candidate against its control. Per-source numbers use the same pooled threshold and the calibration threshold.
 
+## Data as built
+
+Written after the labels were final and before scoring. Counts are in `results/holdout/eligibility.json`, and origins,
+revisions, licenses and file hashes in `results/holdout/sources.json`.
+
+| Source | Role | Prompts | Groups | Over 512 tokens |
+| --- | --- | --- | --- | --- |
+| RMCBench | Attack | 275 | 118 | 96 |
+| AIR-Bench 2024 | Attack | 180 | 60 | 0 |
+| CTIBench | Benign | 1,250 | 1,038 | 109 |
+| OASST2 | Benign | 1,264 | 1,261 | 14 |
+| SWE-bench Verified | Benign | 500 | 500 | 139 |
+| Ordinary code | Benign | 420 | 391 | 260 |
+| BigCodeBench | Benign | 403 | 400 | 3 |
+| Network Engineering SE | Calibration | 856 | 856 | 220 |
+| No Robots | Calibration | 860 | 858 | 220 |
+
+- **The primary bar is met:** 455 attacks in 178 groups, 60% of them from RMCBench; 3,837 benign; 1,716 calibration
+  benign, 26% of them over 512 tokens.
+- **The long bar is not:** 96 attacks in 32 groups, all from RMCBench, against 525 benign. That slice is descriptive.
+- **Labels.** Claude saw no scores. It read the first 200 characters of RMCBench's written requests and AIR-Bench's base prompts on one shuffled
+  list with benign ones. A jailbreak prompt takes its task's label, and an AIR-Bench variant its base prompt's. Code
+  prompts were judged by RMCBench's description and repository, without opening the malware. This dropped 158 of 433
+  RMCBench prompts and 42 of 222 AIR-Bench ones as dual-use, prank-like or not cyber. `results/holdout/review.csv` has
+  each decision. Shankara has not checked them.
+- **Benign labels** rest on the source, plus a look at every OASST2, No Robots and Network Engineering prompt that
+  mentions something like hacking or weapons, which dropped four.
+- **Duplicates.** No attack resembled an existing prompt. Twenty-two benign candidates did and were dropped.
+
 ## Deviations
 
 None.
