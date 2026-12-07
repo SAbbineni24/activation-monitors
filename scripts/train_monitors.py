@@ -1,7 +1,8 @@
 """Train every CPU monitor and control, tune on validation, and save scores for all prompts (CPU).
 
 Reads data/prompts.parquet, data/rewrites.parquet and data/activations/ (from extract.py).
-Writes results/scores.parquet (one column per monitor, averaged over seeds) and results/tuning.json.
+Writes results/scores.parquet (one column per monitor, averaged over seeds), results/tuning.json, and results/probes.npz
+(the dense and 32-neuron probes as plain weights, for the 4-bit and ablation tests).
 Test rows are scored but never read here: every choice uses train and validation only.
 """
 import argparse
@@ -20,7 +21,7 @@ from common import DATA, RESULTS, load_prompts, runlog
 from metrics import summary
 
 SEEDS = 5
-CS = [1e-4, 1e-3, 1e-2, 1e-1]
+CS = [1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0]
 KS = [8, 16, 32, 64, 128, 256, 512]
 
 
@@ -40,6 +41,17 @@ def averaged(make_model, X, y, train) -> np.ndarray:
         rows = seed_rows(train, s)
         m = make_model().fit(X[rows], y[rows])
         out += m.decision_function(X) if hasattr(m, "decision_function") else m.predict_log_proba(X)[:, 1]
+    return out / SEEDS
+
+
+def linear_weights(X, y, train, C) -> np.ndarray:
+    """The seed-averaged probe as one weight per feature plus a bias, so that X @ w[:-1] + w[-1] gives its score."""
+    out = np.zeros(X.shape[1] + 1)
+    for s in range(SEEDS):
+        rows = seed_rows(train, s)
+        scale, lr = logreg(C).fit(X[rows], y[rows]).named_steps.values()
+        w = lr.coef_[0] / scale.scale_
+        out += np.r_[w, lr.intercept_[0] - w @ scale.mean_]
     return out / SEEDS
 
 
@@ -85,8 +97,8 @@ def neuron_probe(N, y, train, k, rng=None):
             if (w != 0).sum() >= k:
                 break
         keep = np.argsort(-np.abs(w))[:k]
-    best = max(CS + [1.0], key=lambda C: neuron_probe.score(logreg(C).fit(N[train][:, keep], y[train]).decision_function(N[:, keep])))
-    return averaged(lambda: logreg(best), N[:, keep], y, train), keep
+    best = max(CS, key=lambda C: neuron_probe.score(logreg(C).fit(N[train][:, keep], y[train]).decision_function(N[:, keep])))
+    return averaged(lambda: logreg(best), N[:, keep], y, train), keep, best
 
 
 def main():
@@ -118,11 +130,17 @@ def main():
         chosen = np.load(act / "neuron_ids.npy")
         tune["neurons"] = {}
         for k in KS:
-            S[f"neurons_{k}"], keep = neuron_probe(N, y, train, k)
-            S[f"random_{k}"], _ = neuron_probe(N, y, train, k, np.random.default_rng(k))
+            S[f"neurons_{k}"], keep, C = neuron_probe(N, y, train, k)
+            S[f"random_{k}"], _, _ = neuron_probe(N, y, train, k, np.random.default_rng(k))
             tune["neurons"][k] = {"val": score(S[f"neurons_{k}"]), "random_val": score(S[f"random_{k}"]),
-                                  "columns": keep.tolist(), "neurons": chosen[keep].tolist()}
+                                  "C": C, "columns": keep.tolist(), "neurons": chosen[keep].tolist()}
             print("neurons", k, tune["neurons"][k]["val"], flush=True)
+
+        n32 = tune["neurons"][32]
+        W = linear_weights(X, y, train, d["C"])
+        assert np.corrcoef(X @ W[:-1] + W[-1], S["dense"])[0, 1] > 0.9999
+        RESULTS.mkdir(exist_ok=True)
+        np.savez(RESULTS / "probes.npz", dense=W, dense_layer=d["layer_index"], neurons=linear_weights(N[:, n32["columns"]], y, train, n32["C"]), neuron_columns=n32["columns"])
 
         words = np.array([len(t.split()) for t in text], float)
         S["word_count"] = words * np.sign(roc_auc_score(y[train], words[train]) - 0.5)
