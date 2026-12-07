@@ -34,12 +34,23 @@ Scored once, on December 7, 2026. The rules were committed first (`b13274d`), th
 
 ## Limits
 
-- Claude built the holdout and labeled the attacks. Shankara hasn't checked the labels. Doubtful rows were dropped, so
-  the attacks are clearer than real ones.
+- Claude Opus 5.5 built the holdout and labeled the attacks before scoring. It excluded 200 of 655 candidate attacks as
+  doubtful. The remaining positives favor clearer requests and have one score-blind review.
 - Every long attack is from RMCBench. 1% FPR is for this mix, which is easier than everyday prompts alone.
 - The guard's training data isn't public, so it may have seen prompts like these.
 - The candidates were chosen on development data, and this compares them only with their own originals. Choosing anything
   else by these numbers would use the holdout up.
+
+## Label audit
+
+Claude Sonnet 5.5 reviewed 24 screened OASST2 requests without seeing scores or prior labels and classified all 24 as
+ordinary assistance. The provider stopped a separate mixed-label review before it returned judgments. The OASST2 result
+covers that screened benign subset.
+
+A second positive-label review should sample distinct tasks, with extra coverage of long RMCBench requests and
+excluded candidates. Reviewers should record clear misuse, benign or defensive intent, ambiguity, or out-of-scope harm
+before seeing the original decisions. Report any material disagreement with the locked results as a post-score
+sensitivity analysis.
 
 ## Files
 

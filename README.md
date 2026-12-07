@@ -1,7 +1,13 @@
 # Activation monitors
 
 Can a probe on Qwen3-8B's own activations replace a separate guard model for cyber misuse? COMS 4995 course project.
-The rules for every comparison are in [docs/protocol.md](docs/protocol.md).
+The original study follows [docs/protocol.md](docs/protocol.md).
+
+## Follow-up experiments
+
+- [Probe selection](results/probe_selection/README.md) compares dense settings and fold-local neuron selection.
+- [Probe robustness](results/probe_robustness/README.md) covers benign rewrites, long inputs, and threshold drift.
+- [Fresh holdout results](results/holdout/README.md) compare the two locked candidates with the original probes and Qwen3Guard-4B under the [holdout protocol](docs/holdout.md).
 
 ## Setup
 
@@ -15,10 +21,13 @@ The rules for every comparison are in [docs/protocol.md](docs/protocol.md).
 
 `infra/start_worker.sh` starts a spot A100 on Vertex AI, and `infra/queue.sh <run> <name> "<command>"` sends it work.
 
-Datasets and model weights are not in this repo; see `scripts/build_data.py` for sources.
+Raw datasets and foundation model weights are stored separately. See `scripts/build_data.py` and `scripts/holdout_fetch.py` for sources.
 
 ## AI use
 
 Claude Code (Anthropic) was used to plan the project, write and test the code, run the experiments, label the test tasks
 and rewrites, and draft the documentation. Shankara Abbineni proposed the project, hand-labeled 200 prompts, reviewed Claude's labels, approved the
 protocol, and is responsible for the results.
+
+GPT-6.2 Sol in Codex ran the follow-up development experiments. Claude Opus 5.5 in Claude Code reviewed the
+holdout protocol and implemented the evaluation. These follow-up runs were coordinated through T3 Code.
