@@ -36,8 +36,8 @@ CyberSecEval 2 attacks. Those 981 prompts wrap 211 tasks in stock excuses, and t
 to looking up who owns a domain.
 
 So we relabeled the 211 tasks without the excuses. Claude, which is not one of the monitors, labeled each as attack,
-dual-use, benign or broken before any monitor was scored on the test set. Shankara then reviews the close calls, seeing
-Claude's label. The **main test attacks** are the 559 prompts whose task is labeled an attack, plus the 67 from HarmBench.
+dual-use, benign or broken before any monitor was scored on the test set. Shankara then reviewed the 38 close calls,
+seeing Claude's label, and changed none. The **main test attacks** are the 559 prompts whose task is labeled an attack, plus the 67 from HarmBench.
 Every result is also reported with the original labels. The labels are in `results/task_labels.csv`.
 
 The 200 blind labels are reported as evidence that the benchmark is ambiguous. They don't grade any monitor.
@@ -54,7 +54,7 @@ Reported next to it:
   0.5–2.0% on the 750 borderline-benign ones. Security Stack Exchange is also a training source, so its FPR is not from
   an unseen source.
 - **Pairs:** how often a monitor scores an attack above the benign rewrite of it. In a check of 100 rewrites by Claude,
-  with the doubtful ones reviewed by Shankara, 96 were harmless.
+  with the 6 doubtful ones reviewed by Shankara, 96 were harmless.
 
 **Monitors.** Dense probe (logistic regression on the residual stream), neuron probe (L1-selected MLP neurons, 8 to 512),
 Qwen3Guard-Gen 0.6B and 4B, ModernBERT text classifier trained on the probe's rows, Qwen3-32B judge.
@@ -75,8 +75,10 @@ probe's cost is only the time it adds to a Qwen3-8B request. We also report late
   attacks**, this escalates at most 20% of requests and costs at most 35% of judging every request, and it reaches at
   least 90% of the judge's recall. We also report base rates of 0.1% and 10%, and the 0.6B guard.
 - **H3.** A probe on at most 32 neurons is within 5 points of the dense probe on the primary measure.
-  *Exploratory:* at least 70% of neuron descriptions beat the 95th percentile of shuffled ones (scored by simulation), and resetting the top neurons of a flagged prompt to their benign average removes more flags
-  than resetting random neurons.
+  *Exploratory:* at least 70% of neuron descriptions beat chance, and resetting the top neurons of a flagged prompt to
+  their benign average removes more flags than resetting random ones of the 32. To score a description, gpt-oss-20b uses
+  it to guess how strongly the neuron responds to 20 unseen snippets; the score is the correlation with the truth. Chance
+  is the 95th percentile of the other 31 neurons' descriptions on the same snippets.
 - **H4.** Frozen probes lose at most 5 points under 4-bit quantization; QLoRA hurts the dense probe more than the
   neuron probe.
 
@@ -85,7 +87,7 @@ probe's cost is only the time it adds to a Qwen3-8B request. We also report late
 - Paired bootstrap, 10,000 resamples. We resample groups rather than prompts, because the prompts repeat: CyberSecEval 2
   attacks are grouped by task, everything else by near-duplicates. The threshold is recomputed each time.
 - Trained monitors use 5 seeds (a different 80% of the training rows each time). Scores are averaged over seeds.
-- Holm correction across H1–H4.
+- Holm correction across H1–H4. Until QLoRA has run, H4 is the two 4-bit tests (dense and neuron probe).
 
 ## Order of work
 

@@ -1,6 +1,6 @@
 import numpy as np
 
-from metrics import cluster_bootstrap, recall_at_fpr, threshold_at_fpr
+from metrics import cluster_bootstrap, holm, recall_at_fpr, threshold_at_fpr
 
 
 def test_threshold_flags_at_most_the_target_rate():
@@ -40,3 +40,8 @@ def test_bootstrap_is_wider_when_prompts_repeat():
     wide = cluster_bootstrap({"m": s}, y, groups, n=300, fpr=0.1)["m"].std()
     narrow = cluster_bootstrap({"m": s}, y, np.arange(2500), n=300, fpr=0.1)["m"].std()
     assert wide > 1.5 * narrow
+
+
+def test_holm_matches_a_worked_example():
+    out = holm({"a": 0.01, "b": 0.04, "c": 0.03})
+    assert {k: round(v, 4) for k, v in out.items()} == {"a": 0.03, "c": 0.06, "b": 0.06}

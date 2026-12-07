@@ -1,0 +1,5 @@
+{"what": "probe", "model": "Qwen/Qwen3-8B", "batch": 1, "plain_ms": 49.362758500137716, "probe_ms": 49.45647849990564, "added_ms": 0.0934380000217061, "added_ms_iqr": [-0.25609975045881583, 0.3699289993619459], "peak_gb": 16.403236864, "gpu": "NVIDIA A100-SXM4-40GB"}
+{"what": "probe", "model": "Qwen/Qwen3-8B", "batch": 32, "plain_ms": 3.634953265617469, "probe_ms": 3.6249499843705735, "added_ms": 0.0010337031284279874, "added_ms_iqr": [-0.011335726547656577, 0.011912343744313603], "peak_gb": 16.809183744, "gpu": "NVIDIA A100-SXM4-40GB"}
+{"what": "vllm", "model": "Qwen/Qwen3Guard-Gen-0.6B", "ms_per_request_batched": 1.8309155000002244, "ms_alone": 17.008091999741737, "prompt_tokens": 314.3333333333333, "gpu": "NVIDIA A100-SXM4-40GB"}
+{"what": "vllm", "model": "Qwen/Qwen3Guard-Gen-4B", "ms_per_request_batched": 4.183990802222171, "ms_alone": 15.70687649973479, "prompt_tokens": 314.3333333333333, "gpu": "NVIDIA A100-SXM4-40GB"}
+{"what": "vllm", "model": "Qwen/Qwen3-32B-AWQ", "ms_per_request_batched": 18.2832424811113, "ms_alone": 36.33292150016132, "prompt_tokens": 218.36111111111111, "gpu": "NVIDIA A100-SXM4-40GB"}

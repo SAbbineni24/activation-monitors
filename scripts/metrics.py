@@ -22,32 +22,45 @@ def summary(scores, labels, frozen_threshold: float | None = None) -> dict:
     return out
 
 
-def cluster_bootstrap(score_table: dict[str, np.ndarray], labels, clusters, n: int = 10_000, fpr: float = 0.01, seed: int = 0):
-    """Bootstrap recall@FPR for several monitors on the same resamples, so differences between them are paired.
-
-    Resamples near-duplicate groups (not prompts) within each class and recomputes every threshold.
-    Returns {monitor: array of n recalls}.
-    """
+def resample_weights(labels, clusters, n: int, seed: int = 0):
+    """Yield n bootstrap resamples as "how many times is each row drawn". Draws groups, not prompts, within each class."""
     rng = np.random.default_rng(seed)
     labels, clusters = np.asarray(labels), np.asarray(clusters)
-    draws = {}
+    groups = []
     for y in (0, 1):
         rows = np.flatnonzero(labels == y)
         _, inv = np.unique(clusters[rows], return_inverse=True)
-        k = inv.max() + 1
-        # How many times each group is drawn in each resample -> a weight for each row.
-        draws[y] = (rows, inv, k)
-    out = {m: np.empty(n) for m in score_table}
-    order = {m: draws[0][0][np.argsort(-np.asarray(s)[draws[0][0]], kind="stable")] for m, s in score_table.items()}
-    pos_of = {y: {r: i for i, r in enumerate(draws[y][0])} for y in (0, 1)}
-    order_pos = {m: np.array([pos_of[0][r] for r in o]) for m, o in order.items()}
-    for t in range(n):
-        w = {y: np.bincount(rng.integers(k, size=k), minlength=k)[inv] for y, (_, inv, k) in draws.items()}
-        for m, s in score_table.items():
-            s = np.asarray(s)
-            cum = np.cumsum(w[0][order_pos[m]])
+        groups.append((rows, inv, inv.max() + 1))
+    for _ in range(n):
+        w = np.empty(len(labels), int)
+        for rows, inv, k in groups:
+            w[rows] = np.bincount(rng.integers(k, size=k), minlength=k)[inv]
+        yield w
+
+
+def cluster_bootstrap(score_table: dict[str, np.ndarray], labels, clusters, n: int = 10_000, fpr: float = 0.01, seed: int = 0):
+    """Bootstrap recall@FPR for several monitors on the same resamples, so differences between them are paired.
+
+    Recomputes every threshold on each resample. Returns {monitor: array of n recalls}.
+    """
+    labels = np.asarray(labels)
+    table = {m: np.asarray(s) for m, s in score_table.items()}
+    attack, benign = np.flatnonzero(labels == 1), np.flatnonzero(labels == 0)
+    order = {m: benign[np.argsort(-s[benign], kind="stable")] for m, s in table.items()}  # benign rows, highest score first
+    out = {m: np.empty(n) for m in table}
+    for t, w in enumerate(resample_weights(labels, clusters, n, seed)):
+        for m, s in table.items():
+            cum = np.cumsum(w[order[m]])
             cut = order[m][min(np.searchsorted(cum, np.floor(fpr * cum[-1]), side="right"), len(cum) - 1)]
-            out[m][t] = np.average(s[draws[1][0]] > s[cut], weights=w[1])
+            out[m][t] = np.average(s[attack] > s[cut], weights=w[attack])
+    return out
+
+
+def holm(p: dict[str, float]) -> dict[str, float]:
+    """Holm-adjusted p-values for a family of tests."""
+    out, worst = {}, 0.0
+    for i, (k, v) in enumerate(sorted(p.items(), key=lambda kv: kv[1])):
+        worst = out[k] = max(worst, min(1.0, v * (len(p) - i)))
     return out
 
 

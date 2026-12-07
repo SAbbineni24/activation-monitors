@@ -1,1 +1,9 @@
-{"split": "val", "name": "evaluate", "seconds": 0.2, "finished": "2026-12-06 19:01:24", "gpu": "cpu", "peak_gb": null}
+{"model": "openai/gpt-oss-20b", "kept": 4834, "asked": 5000, "ok_rate": {"rewrite_attack": 0.992, "rewrite_benign": 0.975}, "name": "rewrite", "seconds": 152.1, "finished": "2026-12-06 23:12:57", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 0.0}
+{"model": "Qwen/Qwen3Guard-Gen-0.6B", "prompts": 23132, "name": "guard", "seconds": 118.6, "finished": "2026-12-06 23:16:33", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 7.02}
+{"model": "Qwen/Qwen3Guard-Gen-4B", "prompts": 23132, "name": "guard", "seconds": 420.2, "finished": "2026-12-06 23:23:44", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 14.05}
+{"model": "answerdotai/ModernBERT-base", "tune_auroc_by_epoch": [0.9918, 0.9943, 0.9961, 0.9965], "epochs": 4, "name": "text_classifier", "seconds": 629.4, "finished": "2026-12-06 23:34:36", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 13.26}
+{"model": "Qwen/Qwen3-32B-AWQ", "dev": true, "prompts": 4976, "unreadable": 0, "prompt_tokens": 1087441, "name": "judge", "seconds": 337.7, "finished": "2026-12-06 23:40:33", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 0.0}
+{"model": "Qwen/Qwen3-8B", "quant4": false, "prompts": 23132, "name": "extract", "seconds": 224.3, "finished": "2026-12-06 23:44:40", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 19.18}
+{"model": "Qwen/Qwen3-32B-AWQ", "dev": false, "prompts": 12244, "unreadable": 0, "prompt_tokens": 2745907, "name": "judge", "seconds": 328.6, "finished": "2026-12-06 23:58:37", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 0.0}
+{"model": "Qwen/Qwen3-8B", "quant4": true, "prompts": 23132, "name": "extract", "seconds": 219.4, "finished": "2026-12-07 00:02:39", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 9.21}
+{"split": "val", "name": "evaluate", "seconds": 0.4, "finished": "2026-12-06 20:43:55", "gpu": "cpu", "peak_gb": null}
