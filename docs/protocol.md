@@ -120,4 +120,5 @@ whether explanations help a human reviewer.
 
 ## Deviations
 
-None yet.
+None so far. Analyses chosen after seeing the test results are in `results/exploratory/` (`scripts/exploratory.py`). They
+help explain the results and don't test any hypothesis.
