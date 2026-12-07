@@ -1,7 +1,7 @@
 """Build the pages in ../working-resources/ where Shankara checks Claude's judgments: close calls first, the rest collapsed.
 
   review-labels.html   from results/task_labels.csv and rewrite_check.csv
-  review-neurons.html  from results/neurons.json and neuron_check.csv
+  review-neurons.html  from results/neurons.json, neuron_text.json and neuron_check.csv
 """
 import html
 import json
@@ -101,13 +101,13 @@ def labels():
 def neurons():
     """Each neuron's description and the web text that activates it most. neuron_check.csv holds Claude's verdicts."""
     check = pd.read_csv(RESULTS / "neuron_check.csv")
-    data = [n | c for n, c in zip(json.load(open(RESULTS / "neurons.json")), check.to_dict("records"))]
+    data = [n | c | {"examples": t["examples"]} for n, c, t in zip(json.load(open(RESULTS / "neurons.json")), check.to_dict("records"), json.load(open(RESULTS / "neuron_text.json")))]
     mark = lambda t: html.escape(t).replace("&lt;&lt;", "<mark>").replace("&gt;&gt;", "</mark>")
 
     def rows(keep):
         return table(row(f"neuron L{n['layer']} #{n['index']}", n["description"], bool(n["fits"]), ("Fits", "Doesn't fit"),
                          f"Pushes the probe toward {'attack' if n['pushes'] == 'attack' else 'benign'}",
-                         "<ul>" + "".join(f"<li>{mark(e['text'].strip())}</li>" for e in n["examples"][:4]) + "</ul>") for n in data if keep(n))
+                         "<ul>" + "".join(f"<li>{mark(e['text'].strip())}</li>" for e in n["examples"][:8 if n["close_call"] else 4]) + "</ul>") for n in data if keep(n))
 
     count = lambda keep: sum(map(keep, data))
     close, yes, no = lambda n: n["close_call"], lambda n: n["fits"] and not n["close_call"], lambda n: not n["fits"] and not n["close_call"]
