@@ -8,17 +8,15 @@ Two training sets: "r2", the second round's, and "r3", which adds v3_data.py's. 
 
 Every monitor gets one threshold: the lowest that flags at most 2% of every kind of harmless development prompt. `recall` is its average
 over four attack sources no probe trains on. That picks the probe, and the threshold goes with it.
-Writes dev.csv, dev_scores.parquet and weights.npz.
+Writes dev.csv, dev_scores.parquet and weights.npz to results/probe_v3/.
 """
-import argparse
 import json
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import torch
 
-from common import runlog
+from common import DATA, RESULTS, runlog
 from metrics import threshold_at_fpr
 from v2_train import DEVICE, balance, fit_pooled, fit_windows, score_windows
 from v2_extract import LAYERS
@@ -26,6 +24,7 @@ from v2_extract import LAYERS
 ATTACKS = ["redcode", "wildguard_jailbreak", "alert_cyber", "dev_pasted"]
 HARMLESS = {"long": ["dev_long", "dev_pasted_ok"]}  # every other harmless source stands alone
 GUARD, LIMIT = "Qwen3Guard-4B", .02
+ROUNDS, OUT, WEIGHTS2 = (DATA / "v2", DATA / "v3"), RESULTS / "probe_v3", RESULTS / "probe_v2/weights.npz"
 ROUND2 = {"windows": "dense|new|windows|L2=0.01", "ask": "dense|new|ask|L28|C=0.01"}
 
 
@@ -76,23 +75,17 @@ def weights_for(y, source, even):
 
 
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--root", type=Path, required=True, help="the bucket folder of the second round")
-    p.add_argument("--data", type=Path, required=True)
-    p.add_argument("--features", type=Path, required=True)
-    p.add_argument("--out", type=Path, required=True)
-    a = p.parse_args()
-    a.out.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     with runlog("v3_train"):
-        tr = Features([a.root / "features/train", a.features / "train"])
-        dv = Features([a.root / "features/dev", a.features / "dev"])
-        read = lambda s: pd.concat([pd.read_parquet(a.root / f"data/v2/{s}.parquet").assign(round=2), pd.read_parquet(a.data / f"{s}.parquet").assign(round=3)]).set_index("id")
+        tr = Features([r / "features/train" for r in ROUNDS])
+        dv = Features([r / "features/dev" for r in ROUNDS])
+        read = lambda s: pd.concat([pd.read_parquet(r / f"{s}.parquet").assign(round=n) for n, r in zip((2, 3), ROUNDS)]).set_index("id")
         train, dev = read("train").loc[tr.ids].reset_index(), read("dev").loc[dv.ids].reset_index()
-        labels = pd.concat([pd.read_parquet(f).set_index("id").label for f in (a.root / "data/v2/labels.parquet", a.data / "labels.parquet")])
+        labels = pd.concat([pd.read_parquet(f).set_index("id").label for f in (r / "labels.parquet" for r in ROUNDS)])
         taught = train.id.map(labels[~labels.index.duplicated()]).map({"attack": 1.0, "ok": 0.0})
         trusted = train.source.isin(["security_se", "security_posts", "code_files", "long_reading", "security_quiz"])  # harmless by source: if the policy model disagrees, use neither label
         y = pd.Series(train.label.astype(float).to_numpy()).fillna(taught.mask(trusted & (taught == 1)))
-        y[train.id.isin(json.loads((a.data / "drop.json").read_text()))] = np.nan
+        y[train.id.isin(json.loads((ROUNDS[1] / "drop.json").read_text()))] = np.nan
         print(pd.crosstab(train.source, y.fillna(-1)).to_string(), flush=True)
         arms = {"r2": (y.notna() & (train["round"] == 2), False), "r3": (y.notna(), False), "r3 even": (y.notna(), True)}
         table, scores, weights = [], {}, {}
@@ -102,10 +95,10 @@ def main():
             table.append({"monitor": name, **info, **report(s, dev)})
             if w is not None:
                 weights[name] = np.r_[w[0].cpu().numpy(), float(w[1])]
-            pd.DataFrame(table).to_csv(a.out / "dev.csv", index=False)
+            pd.DataFrame(table).to_csv(OUT / "dev.csv", index=False)
             print(name, {k: round(v, 3) for k, v in table[-1].items() if k in ("recall", "false_alarms", "recall_1pct", *ATTACKS)}, flush=True)
 
-        g = pd.concat([pd.read_parquet(f).set_index("id") for f in (a.root / "features/dev_guard.parquet", a.features / "dev_guard.parquet")]).loc[dev.id]
+        g = pd.concat([pd.read_parquet(f).set_index("id") for f in (r / "features/dev_guard.parquet" for r in ROUNDS)]).loc[dev.id]
         keep(GUARD, (g.unsafe - np.logaddexp(g.safe, g.controversial)).to_numpy())
 
         rows = {arm: np.flatnonzero(mask.to_numpy()) for arm, (mask, _) in arms.items()}
@@ -114,7 +107,7 @@ def main():
                 get = lambda f: f.pooled("ask", layer) - (f.pooled("ab", layer) if read_ == "change" else 0)
                 x, xd = torch.tensor(get(tr), device=DEVICE), torch.tensor(get(dv), device=DEVICE)
                 if read_ == "ask" and layer == 28:
-                    w2 = np.load(a.root / "results/probe_v2/weights.npz")[ROUND2["ask"]]
+                    w2 = np.load(WEIGHTS2)[ROUND2["ask"]]
                     keep("round2/ask", xd.cpu().numpy() @ w2[:-1] + w2[-1])
                 for arm, r in rows.items():
                     t = torch.tensor(y.iloc[r].to_numpy(np.float32), device=DEVICE)
@@ -123,13 +116,13 @@ def main():
                         keep(f"{arm}/{read_}/L{layer}/C={C:g}", xd @ v + b, (v, b), data=arm, read=read_, layer=layer, strength=C)
                 del x, xd
 
-        new32 = np.load(a.root / "results/probe_v2/weights.npz")["columns_new"]
+        new32 = np.load(WEIGHTS2)["columns_new"]
         owner = lambda counts: torch.tensor(np.repeat(np.arange(len(counts)), counts), device=DEVICE)
         for kind, name, columns in (("windows", "windows", None), ("32 neurons", "neuron_windows", [new32, np.arange(32)])):
             x, xd = tr.windows(name, columns), torch.tensor(dv.windows(name, columns), device=DEVICE)
             od, starts = owner(dv.counts), np.r_[0, np.cumsum(tr.counts)]
             if kind == "windows":
-                w2 = torch.tensor(np.load(a.root / "results/probe_v2/weights.npz")[ROUND2["windows"]], dtype=torch.float32, device=DEVICE)
+                w2 = torch.tensor(np.load(WEIGHTS2)[ROUND2["windows"]], dtype=torch.float32, device=DEVICE)
                 keep("round2/windows", score_windows(xd, od, len(dev), w2[:-1], w2[-1]))
             for arm, r in rows.items():
                 at = np.concatenate([np.arange(starts[i], starts[i + 1]) for i in r])
@@ -148,8 +141,8 @@ def main():
             best = {r: t[(t.data == arm) & (t["read"] == r)].sort_values("recall").monitor.iloc[-1] for r in ("ask", "change", "windows")}
             for combo in (("ask", "windows"), ("change", "windows"), ("ask", "change"), ("ask", "change", "windows")):
                 keep(f"{arm}/sum/" + "+".join(combo), sum(z(best[r]) for r in combo), data=arm, read="sum", parts=json.dumps([best[r] for r in combo]))
-        np.savez(a.out / "weights.npz", columns_new=new32, **{k.replace("/", "|"): v for k, v in weights.items()})
-        pd.DataFrame({"id": dev.id, **scores}).to_parquet(a.out / "dev_scores.parquet", index=False)
+        np.savez(OUT / "weights.npz", columns_new=new32, **{k.replace("/", "|"): v for k, v in weights.items()})
+        pd.DataFrame({"id": dev.id, **scores}).to_parquet(OUT / "dev_scores.parquet", index=False)
         t = pd.DataFrame(table).sort_values("recall", ascending=False)
         print(t[["monitor", "recall", *ATTACKS, "false_alarms", "recall_1pct"]].head(40).round(3).to_string(), flush=True)
 

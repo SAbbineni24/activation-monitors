@@ -80,12 +80,5 @@ training included.
 
 ## Reproduce
 
-Needs the private activations, and each round's `weights.npz` and `dev_scores.parquet`, from `gs://coms4995-fme-monitors-runs/`. They're under `probe-v3/`,
-`test-v3/`, `probe-v2/`, `test-v2/` and `holdout-v2/`.
-
-```bash
-uv run --frozen python scripts/test_v3_score.py lock            # lock.json, weights.json
-for s in test_v3 test_v2 holdout; do uv run --frozen python scripts/test_v3_score.py score $s; done
-uv run --frozen python scripts/test_v3_report.py                # main.csv, decision.json, findings.json
-uv run --frozen python scripts/test_v3_report.py checks         # holdout.csv, test_v2.csv, checks.json, after.json
-```
+`uv run python scripts/test_v3_report.py` rebuilds everything here from the saved scores in `scores/`. The [main README](../../README.md#rerun-the-experiment-from-scratch)
+explains how to rerun the whole experiment.

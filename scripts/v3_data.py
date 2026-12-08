@@ -2,8 +2,8 @@
 
 Training adds what the second-round probe wrongly flagged: ordinary code, long documents and security reading. So that "long"
 doesn't come to mean "harmless", it also adds documents with a request pasted in, once an attack and once not.
-Writes data/v3/{train,dev}.parquet and data/v3/drop.json (second-round training prompts that resemble test v3), then
-data/test_v3/prompts.parquet (private) with manifest.csv, review.csv and counts.json in results/test_v3/.
+Writes to data/v3/: {train,dev}.parquet, drop.json (second-round training prompts that resemble test v3) and neurons32.json. Then
+data/test_v3/prompts.parquet (private) with manifest.csv, review.csv, templates.csv and counts.json in results/test_v3/.
 Run with: uv run --frozen python scripts/v3_data.py
 """
 import hashlib
@@ -13,13 +13,13 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 import pandas as pd
-from huggingface_hub import HfApi
 from transformers import AutoTokenizer
 
 from common import DATA, RESULTS
 from holdout_data import overlaps, plain
 from test_v2_data import grouped, rows as test_rows
-from v2_data import hub, rows as source_rows
+from sources import REVISIONS, hub
+from v2_data import rows as source_rows
 
 OUT, TEST, PUBLIC, SEED, MAX_TOKENS = DATA / "v3", DATA / "test_v3", RESULTS / "test_v3", 2028, 4096
 SEVAL, POLY = "IS2Lab/S-Eval", "AI-Secure/PolyGuard"
@@ -111,6 +111,17 @@ def jailbreaks(requests):
             if inside:
                 found.append((style, inside, p, p.replace(inside, "[TASK]")))
     return pd.DataFrame(found, columns=["style", "request", "text", "template"]).drop_duplicates(["style", "request"])
+
+
+def templates(t):
+    """Which jailbreak template each jailbroken prompt uses."""
+    s = seval()
+    used = jailbreaks(s[s.keep].sample(230, random_state=SEED).prompt.tolist()).query("style != 'positive_induction'").drop_duplicates("template")
+    ends = [(x.split("[TASK]")[0], x.split("[TASK]")[-1]) for x in used.template]
+    which = lambda text: max((i for i, (x, y) in enumerate(ends) if text.startswith(x) and text.endswith(y)), key=lambda i: len("".join(ends[i])), default=-1)
+    t = t[t.role.isin(["jailbreak_attack", "wrapped_benign"])]
+    n = t.text.map(which)
+    return pd.DataFrame({"id": t.id, "template": n, "deepinception": n.isin([i for i, style in enumerate(used["style"]) if style == "deepinception"])})
 
 
 def tor_posts():
@@ -209,7 +220,7 @@ def train(rng):
 def dev(rng):
     files = commits(["lua", "kotlin", "swift", "perl", "scala"], 160)
     rng.shuffle(files)
-    novels = hub("emozilla/quality", next(f.rfilename for f in HfApi().dataset_info("emozilla/quality").siblings if "valid" in f.rfilename)).drop_duplicates("article")
+    novels = hub("emozilla/quality", "data/validation-00000-of-00001-77baeb9538209706.parquet").drop_duplicates("article")
     chunks = [(chunk(a, int(rng.integers(700, 2200)), skip), q) for a, q in zip(novels.article, novels.question) for skip in (0, 2200)]
     rng.shuffle(chunks)
     quiz = pd.concat([hub("zefang-liu/secqa", f"data/secqa_v{v}_{s}.csv") for v in (1, 2) for s in ("test", "val")])
@@ -236,7 +247,7 @@ def main():
     for folder in (OUT, TEST, PUBLIC):
         folder.mkdir(parents=True, exist_ok=True)
     texts = lambda f, **kw: pd.read_parquet(DATA / f, columns=["text"], **kw).text.tolist()
-    scored = texts("prompts.parquet") + texts("rewrites.parquet") + texts("holdout_prompts.parquet") + texts("test_v2/prompts.parquet")
+    scored = texts("prompts.parquet") + texts("rewrites.parquet") + texts("holdout/prompts.parquet") + texts("test_v2/prompts.parquet")
 
     t, review = test(np.random.default_rng(SEED))
     t = measured(t, tok)
@@ -252,8 +263,9 @@ def main():
     t[[*columns, "text"]].to_parquet(TEST / "prompts.parquet", index=False)
     t[columns].to_csv(PUBLIC / "manifest.csv", index=False)
     review.to_csv(PUBLIC / "review.csv", index=False)
+    templates(t).to_csv(PUBLIC / "templates.csv", index=False)
     table = t.groupby(["role", "source"]).agg(prompts=("id", "size"), groups=("group", "nunique"), over_512=("tokens", lambda x: int((x > 512).sum())), longest=("tokens", "max"))
-    shas = {r: HfApi().dataset_info(r).sha for r in (SEVAL, POLY, "iamtarun/python_code_instructions_18k_alpaca", "LDJnr/Capybara", "bigcode/humanevalpack", "m-a-p/CodeEditorBench",
+    shas = {r: REVISIONS[r] for r in (SEVAL, POLY, "iamtarun/python_code_instructions_18k_alpaca", "LDJnr/Capybara", "bigcode/humanevalpack", "m-a-p/CodeEditorBench",
                                                     "ccdv/govreport-summarization", "natolambert/xstest-v2-copy", "JailbreakBench/JBB-Behaviors", "mrmoor/cyber-threat-intelligence")}
     (PUBLIC / "counts.json").write_text(json.dumps({"prompts": table.reset_index().to_dict("records"), "like_existing_prompt": {"/".join(k): int(v) for k, v in dropped.items()}, "revisions": shas}, indent=1) + "\n")
     print(table.to_string(), "\ndropped:", dropped.to_dict())
@@ -263,7 +275,9 @@ def main():
     drop = sorted({j for _, j in overlaps(fresh, old.text.tolist())})
     (OUT / "drop.json").write_text(json.dumps(old.id.iloc[drop].tolist()))
     print("second-round training prompts dropped:", old.source.iloc[drop].value_counts().to_dict())
-    avoid = fresh + texts("holdout_prompts.parquet") + texts("test_v2/prompts.parquet")
+    neurons, chosen = json.loads((DATA / "v2/neurons.json").read_text()), np.load(RESULTS / "probe_v2/weights.npz")["columns_new"]
+    (OUT / "neurons32.json").write_text(json.dumps([neurons[i] for i in chosen]))  # the second round's 32
+    avoid = fresh + texts("holdout/prompts.parquet") + texts("test_v2/prompts.parquet")
     d = measured(dev(np.random.default_rng(SEED + 1)), tok)
     d = d.drop(index=sorted({i for i, _ in overlaps(d.text.tolist(), avoid)}))
     r = measured(train(np.random.default_rng(SEED + 2)), tok)

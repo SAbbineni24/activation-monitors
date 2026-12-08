@@ -8,3 +8,4 @@ data/
 *.safetensors
 results/*.parquet
 results/**/*.parquet
+!results/test_v3/scores/*.parquet

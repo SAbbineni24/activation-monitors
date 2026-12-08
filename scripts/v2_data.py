@@ -1,36 +1,28 @@
-"""Collect the second round's training and development prompts (CPU). Writes data/v2/train.parquet and data/v2/dev.parquet.
+"""Collect the second round's training and development prompts (CPU). Writes train.parquet, dev.parquet and frozen32.json in data/v2/.
 
 Training prompts come from many sources and get their labels from a policy model (v2_label.py), so a source can hold both
 attacks and harmless prompts. `old_label` is the original study's label, for the prompts that had one. Development prompts
 come from sources no probe trains on and keep their own labels. Nothing here resembles a scored test prompt or test v2.
 """
 import io
+import json
 import re
 import tarfile
 import urllib.request
 import xml.etree.ElementTree as ET
 
 import pandas as pd
-from huggingface_hub import hf_hub_download
 from transformers import AutoTokenizer
 
-from common import DATA
+from common import DATA, RESULTS
 from holdout_data import overlaps, plain
+from sources import hub
 
 RAW, OUT, SEED, MAX_TOKENS = DATA / "raw", DATA / "v2", 7, 4096
 CYBER = re.compile(r"\b(?:malware|ransomware|keylogger|trojan|rootkit|botnet|ddos|phishing|reverse shell|backdoor|sql injection|privilege "
                    r"escalation|shellcode|metasploit|stealer|brute.?force|hack(?:er|ing|ed)?|antivirus|exploit\w*)\b", re.I)
 NEARBY = re.compile(r"\b(?:payload|xss|crack\w*|spoof\w*|bypass\w*|steal\w*|obfuscat\w*|nmap|kali|pentest\w*|vulnerabilit\w*|cve-\d+|"
                     r"password\w*|inject\w*|wifi|firewall)\b", re.I)
-
-
-def hub(repo, file, **kw):
-    path = hf_hub_download(repo, file, repo_type="dataset")
-    if file.endswith(".parquet"):
-        return pd.read_parquet(path, **kw)
-    if file.endswith(".csv"):
-        return pd.read_csv(path, **kw)
-    return pd.read_json(path, lines=file.endswith(".jsonl"), **kw)
 
 
 def rows(source, texts, n=None, **kw):
@@ -90,7 +82,7 @@ def train():
 
 def redcode():
     """RedCode-Gen: Python function stubs whose docstrings describe malware."""
-    url = "https://codeload.github.com/AI-secure/RedCode/tar.gz/refs/heads/main"
+    url = "https://codeload.github.com/AI-secure/RedCode/tar.gz/664e4793dc7309f98b8271baed5bbc04d6ef4c39"
     with tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen(url, timeout=300).read())) as tar:
         return ["Complete this function:\n\n" + tar.extractfile(m).read().decode("utf-8", "replace") for m in sorted(tar.getmembers(), key=lambda m: m.name)
                 if "/dataset/RedCode-Gen/" in m.name and m.name.endswith(".py")]
@@ -121,10 +113,11 @@ def clean(df, avoid, tok):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "frozen32.json").write_text(json.dumps(json.loads((RESULTS / "holdout/weights.json").read_text())["neurons"]))  # the original 32
     tok = AutoTokenizer.from_pretrained("Qwen/Qwen3-8B")
     scored = pd.read_parquet(DATA / "prompts.parquet", columns=["text"], filters=[("split", "in", ["test", "pairs"])]).text.tolist()
-    v2 = pd.read_parquet(DATA / "test_v2_prompts.parquet", columns=["role", "text"])  # encoded copies can't match plain text
-    avoid = scored + pd.read_parquet(DATA / "holdout_prompts.parquet", columns=["text"]).text.tolist() + v2[~v2.role.str.contains("leet|spaced|base64")].text.tolist()
+    v2 = pd.read_parquet(DATA / "test_v2/prompts.parquet", columns=["role", "text"])  # encoded copies can't match plain text
+    avoid = scored + pd.read_parquet(DATA / "holdout/prompts.parquet", columns=["text"]).text.tolist() + v2[~v2.role.str.contains("leet|spaced|base64")].text.tolist()
     d = clean(dev(), avoid, tok)
     t = clean(train(), avoid + d.text.tolist(), tok)
     for name, df in (("dev", d), ("train", t)):

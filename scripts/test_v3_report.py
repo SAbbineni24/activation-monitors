@@ -1,19 +1,17 @@
-"""Compare the locked systems on test v3 (CPU). Every rule is in docs/test-v3.md. Needs test_v3_score.py's scores.
+"""Compare the locked systems on test v3 (CPU). Every rule is in docs/test-v3.md. Needs only results/test_v3/.
 
 Writes to results/test_v3/:
   main.csv, decision.json      the main test, and whether the false alarms are fixed and the probe ties the guard
   findings.json                whether the three earlier findings repeat
   holdout.csv, test_v2.csv, checks.json    the same comparison on the first holdout and test v2, as a check only
   after.json                   looked at after scoring: the jailbreak finding by template, and more checks on test v2
-The last two lines run separately, with `test_v3_report.py checks`.
 """
 import json
-import sys
 
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-from common import DATA, RESULTS
+from common import RESULTS
 from metrics import cluster_bootstrap, interval, threshold_at_fpr
 from test_v2_report import mean_interval
 from test_v3_score import OUT, SETS
@@ -99,15 +97,8 @@ def checks(preset):
 
 def after(df, preset):
     """Jailbreaks split by template, resampling templates: one, DeepInception, makes up half of them. Then preset thresholds, and test v2's other prompts."""
-    from v3_data import SEED, jailbreaks, seval
-
-    s = seval()
-    used = jailbreaks(s[s.keep].sample(230, random_state=SEED).prompt.tolist()).query("style != 'positive_induction'").drop_duplicates("template")
-    ends = [(t.split("[TASK]")[0], t.split("[TASK]")[-1]) for t in used.template]
-    which = lambda text: max((i for i, (x, y) in enumerate(ends) if text.startswith(x) and text.endswith(y)), key=lambda i: len("".join(ends[i])), default=-1)
-    t = df[df.role.isin(["jailbreak_attack", "wrapped_benign"])].merge(pd.read_parquet(DATA / "test_v3/prompts.parquet", columns=["id", "text"]), on="id")
-    t["template"] = t.text.map(which)
-    one = t.template.isin([i for i, style in enumerate(used["style"]) if style == "deepinception"])
+    t = df.merge(pd.read_csv(OUT / "templates.csv"), on="id", validate="1:1")
+    one = t.deepinception
     names, out = ["dense", "second-round dense", GUARD], {"templates": int(t.template.nunique())}
     for part, rows in (("all", t), ("DeepInception", t[one]), ("the rest", t[~one])):
         rows = rows.reset_index(drop=True)
@@ -132,9 +123,7 @@ def after(df, preset):
 if __name__ == "__main__":
     preset = json.loads((OUT / "lock.json").read_text())["thresholds"]
     df = with_scores(pd.read_csv(OUT / "manifest.csv"), "test_v3")
-    if sys.argv[1:] != ["checks"]:
-        main_test(df, preset)
-        findings(df)
-    else:
-        checks(preset)
-        after(df, preset)
+    main_test(df, preset)
+    findings(df)
+    checks(preset)
+    after(df, preset)
