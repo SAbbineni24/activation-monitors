@@ -1,6 +1,8 @@
 """Compare the text classifier with the third-round dense probe and the guard (CPU). The rules are in docs/text-classifier.md.
 
-Needs results/text_classifier_v3/seed_*.parquet and results/test_v3/scores/. Writes main.csv, flagged.csv and decision.json next to the first.
+Needs results/text_classifier_v3/seed_*.parquet and results/test_v3/scores/. Writes to results/text_classifier_v3/:
+  main.csv, flagged.csv, decision.json    the comparison the rules describe
+  after.json                              looked at after scoring: malware code on the first holdout
 """
 import json
 
@@ -14,6 +16,7 @@ from v3_text_classifier import OUT, SEEDS, TESTS, load
 from v3_train import GUARD, harmless_kinds, safe_threshold
 
 TEXT, N = "text classifier", 10_000
+ASK = "no training: yes or no"
 SYSTEMS = ["dense", TEXT, GUARD, "windows", "question"]
 PAIRS = [("dense", TEXT), (TEXT, GUARD), ("dense", GUARD)]
 
@@ -25,6 +28,19 @@ def decide(gaps):
     if all(high < .05 for _, _, high in gaps):
         return "the training data explains it"
     return "unclear"
+
+
+def malware_code(test):
+    """The first holdout's requests to finish or translate malware code, against its other attacks. Thresholds use all its harmless prompts."""
+    code, a, b = test.detail.isin(["code completion", "code translation"]), test.label == 1, test.label == 0
+    out = {}
+    for kind, rows in {"malware code": a & code, "other attacks": a & ~code}.items():
+        part, systems = test[rows | b], [*SYSTEMS, ASK]
+        boot = cluster_bootstrap({n: part[n].to_numpy() for n in systems}, part.label, part.group, N)
+        recall = {n: (test[n][rows] > threshold_at_fpr(test[n][b])).mean() for n in systems}
+        out[kind] = {"attacks": int(rows.sum()), "groups": test[rows].group.nunique(), "recall": {n: [recall[n], *interval(boot[n])] for n in systems},
+                     "gaps": {f"{x} - {y}": [recall[x] - recall[y], *interval(boot[x] - boot[y])] for x, y in PAIRS}}
+    return out
 
 
 if __name__ == "__main__":
@@ -48,6 +64,8 @@ if __name__ == "__main__":
             low, high = interval(boot[n])
             table.append({"test": name, "system": n, "recall": (test[n][a] > threshold_at_fpr(test[n][b])).mean(), "low": low, "high": high, "auroc": roc_auc_score(test.label, test[n]),
                           "preset_recall": (test[n][a] > preset[n]).mean(), "preset_fpr": (test[n][b] > preset[n]).mean()})
+        if name == "holdout":
+            (OUT / "after.json").write_text(json.dumps(malware_code(test), indent=1, default=float) + "\n")
         recall = {r["system"]: r["recall"] for r in table if r["test"] == name}
         gaps[name] = {f"{x} - {y}": [recall[x] - recall[y], *interval(boot[x] - boot[y])] for x, y in PAIRS}
 

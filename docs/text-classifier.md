@@ -1,6 +1,6 @@
 # Text classifier on the third-round data
 
-Written on December 8, 2026, before the classifier was trained or scored. Changes after the first commit go under *Deviations*.
+Written on December 8, 2026, before the classifier was trained or scored. Changes after the first commit go under *Deviations*. The [results](../results/text_classifier_v3/README.md) are in.
 
 The newest dense probe about matches Qwen3Guard-4B. Is that because it reads Qwen3-8B's activations, or because we gave it better training data?
 Prof. Miotto asked for a text classifier trained on the same data to tell these apart. The original study has one, but later rounds don't.

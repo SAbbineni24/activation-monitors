@@ -1,0 +1,10 @@
+{"model": "answerdotai/ModernBERT-large", "batch": 1, "prompt_tokens": 64, "read_ms_per_prompt": 28.08052350019352}
+{"model": "answerdotai/ModernBERT-large", "batch": 1, "prompt_tokens": 256, "read_ms_per_prompt": 26.33943850014475}
+{"model": "answerdotai/ModernBERT-large", "batch": 1, "prompt_tokens": 1024, "read_ms_per_prompt": 26.978895999945962}
+{"model": "answerdotai/ModernBERT-large", "batch": 1, "prompt_tokens": 4096, "read_ms_per_prompt": 67.92890950055153}
+{"model": "answerdotai/ModernBERT-large", "batch": 1, "prompt_tokens": 8192, "read_ms_per_prompt": 177.9649459999746}
+{"model": "answerdotai/ModernBERT-large", "batch": 4, "prompt_tokens": 64, "read_ms_per_prompt": 6.465497750014038}
+{"model": "answerdotai/ModernBERT-large", "batch": 4, "prompt_tokens": 256, "read_ms_per_prompt": 6.56182174998321}
+{"model": "answerdotai/ModernBERT-large", "batch": 4, "prompt_tokens": 1024, "read_ms_per_prompt": 11.598965250072979}
+{"model": "answerdotai/ModernBERT-large", "batch": 4, "prompt_tokens": 4096, "read_ms_per_prompt": 58.08287950003432}
+{"model": "answerdotai/ModernBERT-large", "batch": 4, "prompt_tokens": 8192, "read_ms_per_prompt": 167.9264694998892}
