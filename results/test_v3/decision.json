@@ -1,0 +1,53 @@
+{
+ "false alarms are fixed": true,
+ "at most 2% of harmless prompts": true,
+ "at most 5% of any source": true,
+ "within 5 points of the second round": true,
+ "worst source": [
+  "threat_reports",
+  0.04
+ ],
+ "ties the guard": true,
+ "gaps": {
+  "dense - Qwen3Guard-4B": [
+   0.0,
+   -0.0041564358782095355,
+   0.011647618400818835
+  ],
+  "dense - second-round dense": [
+   0.0,
+   0.0,
+   0.0031349192679242088
+  ],
+  "sparse - Qwen3Guard-4B": [
+   -0.018237082066869248,
+   -0.03768252666119766,
+   -0.001545416716204942
+  ],
+  "sparse - second-round sparse": [
+   -0.012158054711246202,
+   -0.025993883792048922,
+   0.0
+  ],
+  "mix - Qwen3Guard-4B": [
+   0.001519756838905817,
+   0.0,
+   0.013197451267897162
+  ],
+  "mix - dense": [
+   0.001519756838905817,
+   0.0,
+   0.004862433959881338
+  ],
+  "dense - sparse": [
+   0.018237082066869248,
+   0.0060975609756097615,
+   0.038461538461538436
+  ],
+  "dense - question": [
+   0.001519756838905706,
+   -0.0031007751937984773,
+   0.008955223880597
+  ]
+ }
+}

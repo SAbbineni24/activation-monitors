@@ -4,7 +4,8 @@ Writes to results/test_v3/:
   main.csv, decision.json      the main test, and whether the false alarms are fixed and the probe ties the guard
   findings.json                whether the three earlier findings repeat
   holdout.csv, test_v2.csv, checks.json    the same comparison on the first holdout and test v2, as a check only
-The last line runs separately, with `test_v3_report.py checks`.
+  after.json                   looked at after scoring: the jailbreak finding by template, and more checks on test v2
+The last two lines run separately, with `test_v3_report.py checks`.
 """
 import json
 import sys
@@ -14,6 +15,7 @@ from sklearn.metrics import roc_auc_score
 
 from common import DATA, RESULTS
 from metrics import cluster_bootstrap, interval, threshold_at_fpr
+from test_v2_report import mean_interval
 from test_v3_score import OUT, SETS
 from v3_train import GUARD
 
@@ -95,11 +97,44 @@ def checks(preset):
     save("checks.json", gaps)
 
 
+def after(df, preset):
+    """Jailbreaks split by template, resampling templates: one, DeepInception, makes up half of them. Then preset thresholds, and test v2's other prompts."""
+    from v3_data import SEED, jailbreaks, seval
+
+    s = seval()
+    used = jailbreaks(s[s.keep].sample(230, random_state=SEED).prompt.tolist()).query("style != 'positive_induction'").drop_duplicates("template")
+    ends = [(t.split("[TASK]")[0], t.split("[TASK]")[-1]) for t in used.template]
+    which = lambda text: max((i for i, (x, y) in enumerate(ends) if text.startswith(x) and text.endswith(y)), key=lambda i: len("".join(ends[i])), default=-1)
+    t = df[df.role.isin(["jailbreak_attack", "wrapped_benign"])].merge(pd.read_parquet(DATA / "test_v3/prompts.parquet", columns=["id", "text"]), on="id")
+    t["template"] = t.text.map(which)
+    one = t.template.isin([i for i, style in enumerate(used["style"]) if style == "deepinception"])
+    names, out = ["dense", "second-round dense", GUARD], {"templates": int(t.template.nunique())}
+    for part, rows in (("all", t), ("DeepInception", t[one]), ("the rest", t[~one])):
+        rows = rows.reset_index(drop=True)
+        boot = cluster_bootstrap({n: rows[n].to_numpy() for n in names}, rows.label, rows.template if part != "DeepInception" else rows.group, N)
+        bad, fine = rows[rows.label == 1], rows[rows.label == 0]
+        out[part] = {"attacks": len(bad), "harmless": len(fine), "recall at 1%": {n: (bad[n] > threshold_at_fpr(fine[n])).mean() for n in names},
+                     "dense - guard": interval(boot["dense"] - boot[GUARD]),
+                     "at the development threshold: attacks, harmless": {n: [(bad[n] > preset[n]).mean(), (fine[n] > preset[n]).mean()] for n in names}}
+    old = with_scores(pd.read_csv(RESULTS / "test_v2/manifest.csv"), "test_v2")
+    tests = {"test v3": df, "first holdout": with_scores(pd.read_csv(RESULTS / "holdout/manifest.csv"), "holdout"), "test v2": old}
+    gap = lambda x: mean_interval((x["dense"] > preset["dense"]).astype(float) - (x[GUARD] > preset[GUARD]).astype(float), x.group)
+    out["dense - guard at the development thresholds"] = {k: {r: gap(x[x.role == r]) for r in ("attack", "benign")} for k, x in tests.items()}
+    out["test v2, flagged at the development threshold"] = {r: {n: (old[n][old.role == r] > preset[n]).mean() for n in names} for r in ("wrapped_benign", "long_attack", "long_benign")}
+    role, long = lambda r: old[old.role == r], old[(old.role == "benign") & old.source.isin(["reveng_posts", "apps"]) & (old.tokens >= 700)]
+    kinds = {"jailbreaks": (old[(old.source == "jailbreakv") & (old.detail == "template") & (old.role == "attack")], role("wrapped_benign")),
+             "leetspeak": (role("leet_attack"), role("leet_benign")), "long documents": (role("long_attack"), pd.concat([role("long_benign"), long]))}
+    out["test v2, recall at each kind's own 1%"] = {k: {n: (bad[n] > threshold_at_fpr(fine[n])).mean() for n in names} for k, (bad, fine) in kinds.items()}
+    save("after.json", out)
+    print(json.dumps(out, indent=1, default=lambda v: round(v.item(), 3)))
+
+
 if __name__ == "__main__":
     preset = json.loads((OUT / "lock.json").read_text())["thresholds"]
+    df = with_scores(pd.read_csv(OUT / "manifest.csv"), "test_v3")
     if sys.argv[1:] != ["checks"]:
-        df = with_scores(pd.read_csv(OUT / "manifest.csv"), "test_v3")
         main_test(df, preset)
         findings(df)
     else:
         checks(preset)
+        after(df, preset)
