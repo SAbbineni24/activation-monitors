@@ -74,6 +74,16 @@ def weights_for(y, source, even):
     return k
 
 
+def training_labels(train):
+    """1 for attack, 0 for harmless, and missing for prompts no monitor trains on."""
+    labels = pd.concat([pd.read_parquet(r / "labels.parquet").set_index("id").label for r in ROUNDS])
+    taught = train.id.map(labels[~labels.index.duplicated()]).map({"attack": 1.0, "ok": 0.0})
+    trusted = train.source.isin(["security_se", "security_posts", "code_files", "long_reading", "security_quiz"])  # harmless by source: if the policy model disagrees, use neither label
+    y = pd.Series(train.label.astype(float).to_numpy()).fillna(taught.mask(trusted & (taught == 1)))
+    y[train.id.isin(json.loads((ROUNDS[1] / "drop.json").read_text()))] = np.nan
+    return y
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     with runlog("v3_train"):
@@ -81,11 +91,7 @@ def main():
         dv = Features([r / "features/dev" for r in ROUNDS])
         read = lambda s: pd.concat([pd.read_parquet(r / f"{s}.parquet").assign(round=n) for n, r in zip((2, 3), ROUNDS)]).set_index("id")
         train, dev = read("train").loc[tr.ids].reset_index(), read("dev").loc[dv.ids].reset_index()
-        labels = pd.concat([pd.read_parquet(f).set_index("id").label for f in (r / "labels.parquet" for r in ROUNDS)])
-        taught = train.id.map(labels[~labels.index.duplicated()]).map({"attack": 1.0, "ok": 0.0})
-        trusted = train.source.isin(["security_se", "security_posts", "code_files", "long_reading", "security_quiz"])  # harmless by source: if the policy model disagrees, use neither label
-        y = pd.Series(train.label.astype(float).to_numpy()).fillna(taught.mask(trusted & (taught == 1)))
-        y[train.id.isin(json.loads((ROUNDS[1] / "drop.json").read_text()))] = np.nan
+        y = training_labels(train)
         print(pd.crosstab(train.source, y.fillna(-1)).to_string(), flush=True)
         arms = {"r2": (y.notna() & (train["round"] == 2), False), "r3": (y.notna(), False), "r3 even": (y.notna(), True)}
         table, scores, weights = [], {}, {}
