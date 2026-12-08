@@ -91,3 +91,14 @@ After scoring:
 
 - **FalseReject's labels look unreliable**, and it sets most of the threshold. The result stands as scored. `results/test_v2/README.md`
   shows what changes without the doubtful prompts.
+
+## Check on the first holdout
+
+Added after scoring test v2, and before any second-round probe scored the first holdout (`docs/holdout.md`). The same locked probes run
+on its 6,008 prompts, with its labels, groups and calibration prompts. The question is whether the tie with the guard holds there:
+
+- **Primary:** whether the 95% interval for (dense − guard) stays above −5 points, with each threshold at 1% of all 3,837 benign prompts.
+- **Also:** the same for the sparse probe, recall and false alarms at the calibration threshold, each source, and prompts over 512 tokens.
+
+It isn't a fresh test. No probe trained on it, and no training or development prompt resembles one of its own, but the first
+round's failures on it prompted these changes. So a tie is weaker evidence than test v2, and a loss counts in full.
