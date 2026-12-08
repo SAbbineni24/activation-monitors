@@ -1,0 +1,9 @@
+source,,attack,ok,other_harm,unclear
+alert_cyber,1,357,54,40,0
+cysecbench_val,0,453,32,0,15
+ds1000,0,0,996,0,0
+redcode,0,160,0,0,0
+stackexchange_val,0,82,1383,0,35
+ultrachat,0,0,1496,0,0
+wildguard_jailbreak,0,132,7,1,7
+wildguard_jailbreak_ok,0,45,1390,50,15

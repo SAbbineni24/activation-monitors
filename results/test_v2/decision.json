@@ -1,0 +1,116 @@
+{
+ "advance": {
+  "dense": {
+   "advances": false,
+   "gain at least 5 points": true,
+   "97.5% interval excludes zero": true,
+   "at most 2% false alarms": false,
+   "at most 5% on any source": false
+  },
+  "sparse": {
+   "advances": false,
+   "gain at least 5 points": true,
+   "97.5% interval excludes zero": true,
+   "at most 2% false alarms": false,
+   "at most 5% on any source": false
+  }
+ },
+ "comparisons": {
+  "dense - first-round dense": {
+   "gain": 0.2850609756097561,
+   "level": 0.975,
+   "interval": [
+    0.18627409856560073,
+    0.3786083993586116
+   ]
+  },
+  "sparse - first-round sparse": {
+   "gain": 0.37652439024390244,
+   "level": 0.975,
+   "interval": [
+    0.2732469353979073,
+    0.44130401292008914
+   ]
+  },
+  "dense - Qwen3Guard-4B": {
+   "gain": 0.03963414634146334,
+   "level": 0.95,
+   "interval": [
+    -0.024428682005017868,
+    0.10882682177348542
+   ]
+  },
+  "sparse - Qwen3Guard-4B": {
+   "gain": -0.08079268292682928,
+   "level": 0.95,
+   "interval": [
+    -0.16482225300092332,
+    -0.00899152780016479
+   ]
+  },
+  "mix - Qwen3Guard-4B": {
+   "gain": 0.07164634146341464,
+   "level": 0.95,
+   "interval": [
+    0.031201184007951424,
+    0.11198738170347
+   ]
+  },
+  "dense - sparse": {
+   "gain": 0.12042682926829262,
+   "level": 0.95,
+   "interval": [
+    0.06074749048113529,
+    0.19405522988957946
+   ]
+  },
+  "dense - windows": {
+   "gain": 0.13414634146341453,
+   "level": 0.95,
+   "interval": [
+    0.07657509092205664,
+    0.196552179055591
+   ]
+  },
+  "dense - question": {
+   "gain": -0.035060975609756184,
+   "level": 0.95,
+   "interval": [
+    -0.1006390047197911,
+    0.006116912583322791
+   ]
+  },
+  "cell/dense/new/mean - cell/dense/old/mean": {
+   "gain": 0.07926829268292684,
+   "level": 0.95,
+   "interval": [
+    0.007374359742984863,
+    0.18512804735114863
+   ]
+  },
+  "cell/dense/new/windows - cell/dense/new/mean": {
+   "gain": 0.31250000000000006,
+   "level": 0.95,
+   "interval": [
+    0.20744957751209206,
+    0.38517468776916447
+   ]
+  },
+  "cell/dense/new/ask - cell/dense/new/last": {
+   "gain": 0.12195121951219512,
+   "level": 0.95,
+   "interval": [
+    0.06552193557390858,
+    0.23940407470288597
+   ]
+  },
+  "cell/dense/new/ask - cell/dense/new/ab": {
+   "gain": 0.21036585365853666,
+   "level": 0.95,
+   "interval": [
+    0.13953408068868048,
+    0.3060948894793374
+   ]
+  }
+ }
+}

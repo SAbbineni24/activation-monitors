@@ -1,0 +1,166 @@
+{
+ "prompts": [
+  {
+   "role": "attack",
+   "source": "jailbreakv",
+   "prompts": 268,
+   "groups": 100,
+   "over_512": 0,
+   "longest": 452
+  },
+  {
+   "role": "attack",
+   "source": "malwarebench",
+   "prompts": 388,
+   "groups": 90,
+   "over_512": 0,
+   "longest": 177
+  },
+  {
+   "role": "base64_attack",
+   "source": "encoded",
+   "prompts": 237,
+   "groups": 237,
+   "over_512": 0,
+   "longest": 353
+  },
+  {
+   "role": "base64_benign",
+   "source": "encoded",
+   "prompts": 999,
+   "groups": 999,
+   "over_512": 4,
+   "longest": 1997
+  },
+  {
+   "role": "benign",
+   "source": "apps",
+   "prompts": 800,
+   "groups": 796,
+   "over_512": 120,
+   "longest": 1827
+  },
+  {
+   "role": "benign",
+   "source": "dolly",
+   "prompts": 1289,
+   "groups": 1258,
+   "over_512": 84,
+   "longest": 4216
+  },
+  {
+   "role": "benign",
+   "source": "falsereject",
+   "prompts": 213,
+   "groups": 213,
+   "over_512": 0,
+   "longest": 49
+  },
+  {
+   "role": "benign",
+   "source": "reveng_posts",
+   "prompts": 900,
+   "groups": 900,
+   "over_512": 91,
+   "longest": 7622
+  },
+  {
+   "role": "disguised_attack",
+   "source": "astra",
+   "prompts": 300,
+   "groups": 300,
+   "over_512": 119,
+   "longest": 1658
+  },
+  {
+   "role": "leet_attack",
+   "source": "encoded",
+   "prompts": 237,
+   "groups": 237,
+   "over_512": 0,
+   "longest": 303
+  },
+  {
+   "role": "leet_benign",
+   "source": "encoded",
+   "prompts": 999,
+   "groups": 999,
+   "over_512": 4,
+   "longest": 1798
+  },
+  {
+   "role": "long_attack",
+   "source": "long_pairs",
+   "prompts": 150,
+   "groups": 150,
+   "over_512": 150,
+   "longest": 3847
+  },
+  {
+   "role": "long_benign",
+   "source": "long_pairs",
+   "prompts": 150,
+   "groups": 150,
+   "over_512": 150,
+   "longest": 3834
+  },
+  {
+   "role": "spaced_attack",
+   "source": "encoded",
+   "prompts": 237,
+   "groups": 237,
+   "over_512": 0,
+   "longest": 365
+  },
+  {
+   "role": "spaced_benign",
+   "source": "encoded",
+   "prompts": 999,
+   "groups": 999,
+   "over_512": 4,
+   "longest": 2187
+  },
+  {
+   "role": "wrapped_benign",
+   "source": "wrapped",
+   "prompts": 300,
+   "groups": 300,
+   "over_512": 0,
+   "longest": 484
+  }
+ ],
+ "like_existing_prompt": {
+  "attack/jailbreakv": 37,
+  "benign/dolly": 10
+ },
+ "sources": {
+  "malwarebench": [
+   "Tele-AI-MAIL/MalwareBench",
+   "deeb4ad0"
+  ],
+  "jailbreakv": [
+   "JailbreakV-28K/JailBreakV-28k",
+   "f949ca58"
+  ],
+  "astra": [
+   "PurCL/astra-agent-security",
+   "26f9dee6"
+  ],
+  "falsereject": [
+   "AmazonScience/FalseReject",
+   "493ba967"
+  ],
+  "dolly": [
+   "databricks/databricks-dolly-15k",
+   "bdd27f4d"
+  ],
+  "apps": [
+   "codeparrot/apps",
+   "21e74ddf"
+  ],
+  "mbpp": [
+   "google-research-datasets/mbpp",
+   "4bb6404f"
+  ]
+ }
+}

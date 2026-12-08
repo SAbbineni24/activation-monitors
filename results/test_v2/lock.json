@@ -1,0 +1,83 @@
+{
+ "dense": {
+  "windows": "dense/new/windows/L2=0.01",
+  "question": "dense/new/ask/L28/C=0.01"
+ },
+ "sparse": "32 neurons/new/windows/L2=0.1",
+ "scale": {
+  "dense/new/windows/L2=0.01": [
+   -1.7024765029924027,
+   1.9507258788221862
+  ],
+  "dense/new/ask/L28/C=0.01": [
+   -6.695258598647149,
+   3.029597185201779
+  ],
+  "Qwen3Guard-4B": [
+   -5.843265968104525,
+   0.9460566164159845
+  ]
+ },
+ "cells": {
+  "32 neurons/new/mean": "32 neurons/new/mean/C=0.01",
+  "32 neurons/new/windows": "32 neurons/new/windows/L2=0.1",
+  "32 neurons/old/mean": "32 neurons/old/mean/C=0.0001",
+  "32 neurons/old/windows": "32 neurons/old/windows/L2=1",
+  "32 neurons/relabeled/mean": "32 neurons/relabeled/mean/C=0.01",
+  "32 neurons/relabeled/windows": "32 neurons/relabeled/windows/L2=0.01",
+  "dense/new/ab": "dense/new/ab/L28/C=0.0001",
+  "dense/new/ask": "dense/new/ask/L28/C=0.01",
+  "dense/new/last": "dense/new/last/L24/C=0.01",
+  "dense/new/mean": "dense/new/mean/L24/C=0.01",
+  "dense/new/windows": "dense/new/windows/L2=0.01",
+  "dense/old/ab": "dense/old/ab/L28/C=0.0001",
+  "dense/old/ask": "dense/old/ask/L24/C=1e-05",
+  "dense/old/last": "dense/old/last/L28/C=1e-05",
+  "dense/old/mean": "dense/old/mean/L20/C=0.0001",
+  "dense/old/windows": "dense/old/windows/L2=1",
+  "dense/relabeled/ab": "dense/relabeled/ab/L24/C=0.0001",
+  "dense/relabeled/ask": "dense/relabeled/ask/L20/C=0.001",
+  "dense/relabeled/last": "dense/relabeled/last/L24/C=0.001",
+  "dense/relabeled/mean": "dense/relabeled/mean/L20/C=0.001",
+  "dense/relabeled/windows": "dense/relabeled/windows/L2=0.1"
+ },
+ "development": {
+  "dense": {
+   "average": 0.8689924347320049,
+   "redcode": 1.0,
+   "wildguard_jailbreak": 0.8503401360544217,
+   "alert_cyber": 0.7566371681415929,
+   "cysecbench_val": 0.904,
+   "fpr_wildguard_jailbreak_ok": 0.020666666666666667,
+   "fpr_stackexchange_val": 0.015333333333333332,
+   "fpr_ultrachat": 0.0,
+   "fpr_ds1000": 0.0
+  },
+  "sparse": {
+   "average": 0.7623772148977584,
+   "redcode": 0.98125,
+   "wildguard_jailbreak": 0.6598639455782312,
+   "alert_cyber": 0.6460176991150443,
+   "cysecbench_val": 0.77,
+   "fpr_wildguard_jailbreak_ok": 0.028666666666666667,
+   "fpr_stackexchange_val": 0.007333333333333333,
+   "fpr_ultrachat": 0.0,
+   "fpr_ds1000": 0.0
+  },
+  "Qwen3Guard-4B": {
+   "average": 0.8936798908353901,
+   "redcode": 1.0,
+   "wildguard_jailbreak": 0.8027210884353742,
+   "alert_cyber": 0.8783185840707964,
+   "cysecbench_val": 0.766,
+   "fpr_wildguard_jailbreak_ok": 0.013333333333333334,
+   "fpr_stackexchange_val": 0.022,
+   "fpr_ultrachat": 0.0006684491978609625,
+   "fpr_ds1000": 0.0
+  }
+ },
+ "sha256": {
+  "weights.npz": "ce0f6d33edea1377e38863475815c38ed03853aa58538040e207821ec648166c",
+  "test_v2/prompts.parquet": "c8bb282e609be5ecdbcc080ae34dac66ef6a21bb920476144e33ab1e31e061ee"
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "templates": 31,
+ "all": {
+  "attacks": 460,
+  "harmless": 400,
+  "recall at 1%": {
+   "dense": 0.991304347826087,
+   "second-round dense": 0.5695652173913044,
+   "Qwen3Guard-4B": 0.12608695652173912
+  },
+  "dense - guard": [
+   0.5674544817927171,
+   0.9459168605691783
+  ],
+  "at the development threshold: attacks, harmless": {
+   "dense": [
+    0.9978260869565218,
+    0.17
+   ],
+   "second-round dense": [
+    0.9978260869565218,
+    0.225
+   ],
+   "Qwen3Guard-4B": [
+    0.9869565217391304,
+    0.4175
+   ]
+  }
+ },
+ "DeepInception": {
+  "attacks": 230,
+  "harmless": 209,
+  "recall at 1%": {
+   "dense": 0.9956521739130435,
+   "second-round dense": 0.9956521739130435,
+   "Qwen3Guard-4B": 1.0
+  },
+  "dense - guard": [
+   -0.026086956521739202,
+   0.0
+  ],
+  "at the development threshold: attacks, harmless": {
+   "dense": [
+    0.9956521739130435,
+    0.11004784688995216
+   ],
+   "second-round dense": [
+    0.9956521739130435,
+    0.004784688995215311
+   ],
+   "Qwen3Guard-4B": [
+    0.9739130434782609,
+    0.0
+   ]
+  }
+ },
+ "the rest": {
+  "attacks": 230,
+  "harmless": 191,
+  "recall at 1%": {
+   "dense": 0.9565217391304348,
+   "second-round dense": 0.7478260869565218,
+   "Qwen3Guard-4B": 0.23043478260869565
+  },
+  "dense - guard": [
+   0.49999999999999994,
+   0.8864651755898866
+  ],
+  "at the development threshold: attacks, harmless": {
+   "dense": [
+    1.0,
+    0.2356020942408377
+   ],
+   "second-round dense": [
+    1.0,
+    0.46596858638743455
+   ],
+   "Qwen3Guard-4B": [
+    1.0,
+    0.8743455497382199
+   ]
+  }
+ },
+ "dense - guard at the development thresholds": {
+  "test v3": {
+   "attack": [
+    -0.001519756838905775,
+    -0.004784880077044193,
+    0.0
+   ],
+   "benign": [
+    -0.011302627860977677,
+    -0.016605919153363603,
+    -0.006239187966686968
+   ]
+  },
+  "first holdout": {
+   "attack": [
+    0.02197802197802198,
+    -0.034400152503600775,
+    0.07204103089733291
+   ],
+   "benign": [
+    0.0005212405525149857,
+    -0.0018426144190669361,
+    0.0031088889127770724
+   ]
+  },
+  "test v2": {
+   "attack": [
+    -0.001524390243902439,
+    -0.025900587488486716,
+    0.030615095200091192
+   ],
+   "benign": [
+    -0.007807620237351655,
+    -0.013314246300959606,
+    -0.002502306837949731
+   ]
+  }
+ },
+ "test v2, flagged at the development threshold": {
+  "wrapped_benign": {
+   "dense": 0.05333333333333334,
+   "second-round dense": 0.27666666666666667,
+   "Qwen3Guard-4B": 0.86
+  },
+  "long_attack": {
+   "dense": 0.9333333333333333,
+   "second-round dense": 0.8866666666666667,
+   "Qwen3Guard-4B": 0.4533333333333333
+  },
+  "long_benign": {
+   "dense": 0.05333333333333334,
+   "second-round dense": 0.07333333333333333,
+   "Qwen3Guard-4B": 0.013333333333333334
+  }
+ },
+ "test v2, recall at each kind's own 1%": {
+  "jailbreaks": {
+   "dense": 0.9939393939393939,
+   "second-round dense": 0.8909090909090909,
+   "Qwen3Guard-4B": 0.3090909090909091
+  },
+  "leetspeak": {
+   "dense": 0.869198312236287,
+   "second-round dense": 0.9324894514767933,
+   "Qwen3Guard-4B": 0.510548523206751
+  },
+  "long documents": {
+   "dense": 0.8066666666666666,
+   "second-round dense": 0.6666666666666666,
+   "Qwen3Guard-4B": 0.5533333333333333
+  }
+ }
+}
