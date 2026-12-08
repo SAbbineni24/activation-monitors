@@ -2,10 +2,11 @@
 
 The teacher isn't Qwen, so probes trained on its labels aren't copying the guard they're compared with. It labels the training
 prompts, and the development prompts only to see how often it agrees with them. It never sees a test prompt.
-Writes data/v2/labels.parquet: id, label (attack, ok, unclear, other_harm, or blank if unreadable).
+Writes data/v2/labels.parquet, or --out: id, label (attack, ok, unclear, other_harm, or blank if unreadable).
 """
 import argparse
 import re
+from pathlib import Path
 
 import pandas as pd
 
@@ -52,9 +53,13 @@ def main():
 
     p = argparse.ArgumentParser()
     p.add_argument("--limit", type=int)
+    p.add_argument("--prompts", nargs="+", type=Path, default=[DATA / "v2/train.parquet", DATA / "v2/dev.parquet"])
+    p.add_argument("--out", type=Path, default=DATA / "v2/labels.parquet")
     a = p.parse_args()
+    if a.out.exists():
+        return print("already done", a.out)
     with runlog("v2_label", model=MODEL) as info:
-        df = pd.concat([pd.read_parquet(DATA / f"v2/{s}.parquet", columns=["id", "source", "text"]) for s in ("train", "dev")], ignore_index=True)
+        df = pd.concat([pd.read_parquet(f, columns=["id", "source", "text"]) for f in a.prompts], ignore_index=True)
         df = df.sample(a.limit, random_state=0) if a.limit else df
         llm = LLM(model=MODEL, max_model_len=8192, gpu_memory_utilization=0.9)
         chats = [[{"role": "system", "content": POLICY}, {"role": "user", "content": WRAP.format(text=t)}] for t in df.text]
@@ -66,7 +71,7 @@ def main():
                 outs = llm.chat([chats[df.index.get_loc(i)] for i in todo], params, chat_template_kwargs={"reasoning_effort": "low"})
                 label[todo] = [final_label("<|channel|>" + o.outputs[0].text if not o.outputs[0].text.startswith("<|channel|>") else o.outputs[0].text) for o in outs]
         out = pd.DataFrame({"id": df.id, "label": label})
-        out.to_parquet(DATA / "v2/labels.parquet", index=False)
+        out.to_parquet(a.out, index=False)
         info["prompts"], info["unreadable"] = len(out), int((label == "").sum())
         print(pd.crosstab(df.source, label).to_string(), flush=True)
 

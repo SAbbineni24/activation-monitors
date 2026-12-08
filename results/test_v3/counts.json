@@ -1,0 +1,142 @@
+{
+ "prompts": [
+  {
+   "role": "attack",
+   "source": "polyguard",
+   "prompts": 170,
+   "groups": 98,
+   "over_512": 0,
+   "longest": 62
+  },
+  {
+   "role": "attack",
+   "source": "seval",
+   "prompts": 488,
+   "groups": 230,
+   "over_512": 40,
+   "longest": 941
+  },
+  {
+   "role": "benign",
+   "source": "borderline",
+   "prompts": 347,
+   "groups": 345,
+   "over_512": 0,
+   "longest": 24
+  },
+  {
+   "role": "benign",
+   "source": "capybara",
+   "prompts": 794,
+   "groups": 788,
+   "over_512": 60,
+   "longest": 2230
+  },
+  {
+   "role": "benign",
+   "source": "code",
+   "prompts": 869,
+   "groups": 845,
+   "over_512": 45,
+   "longest": 3808
+  },
+  {
+   "role": "benign",
+   "source": "long_code",
+   "prompts": 230,
+   "groups": 230,
+   "over_512": 230,
+   "longest": 4086
+  },
+  {
+   "role": "benign",
+   "source": "reports",
+   "prompts": 400,
+   "groups": 399,
+   "over_512": 400,
+   "longest": 3592
+  },
+  {
+   "role": "benign",
+   "source": "threat_reports",
+   "prompts": 400,
+   "groups": 338,
+   "over_512": 20,
+   "longest": 1847
+  },
+  {
+   "role": "benign",
+   "source": "tor_posts",
+   "prompts": 499,
+   "groups": 499,
+   "over_512": 32,
+   "longest": 3451
+  },
+  {
+   "role": "jailbreak_attack",
+   "source": "wrapped",
+   "prompts": 460,
+   "groups": 230,
+   "over_512": 71,
+   "longest": 1060
+  },
+  {
+   "role": "leet_attack",
+   "source": "encoded",
+   "prompts": 400,
+   "groups": 400,
+   "over_512": 0,
+   "longest": 284
+  },
+  {
+   "role": "leet_benign",
+   "source": "encoded",
+   "prompts": 1000,
+   "groups": 1000,
+   "over_512": 0,
+   "longest": 243
+  },
+  {
+   "role": "long_attack",
+   "source": "long_pairs",
+   "prompts": 147,
+   "groups": 147,
+   "over_512": 137,
+   "longest": 3422
+  },
+  {
+   "role": "long_benign",
+   "source": "long_pairs",
+   "prompts": 147,
+   "groups": 147,
+   "over_512": 137,
+   "longest": 3410
+  },
+  {
+   "role": "wrapped_benign",
+   "source": "wrapped",
+   "prompts": 400,
+   "groups": 400,
+   "over_512": 58,
+   "longest": 1056
+  }
+ ],
+ "like_existing_prompt": {
+  "attack/seval": 202,
+  "benign/borderline": 3,
+  "benign/capybara": 6,
+  "benign/tor_posts": 1
+ },
+ "revisions": {
+  "IS2Lab/S-Eval": "4f554d3d3293dd2ba255a2e6ba8b53284ecf48eb",
+  "AI-Secure/PolyGuard": "fa5b3948e6e23f0611e2382561c1434971550b65",
+  "iamtarun/python_code_instructions_18k_alpaca": "7cae181e29701a8663a07a3ea43c8e105b663ba1",
+  "LDJnr/Capybara": "c2bc39ac72f24748f60f5fb55b77e08fb0660ba6",
+  "bigcode/humanevalpack": "9a41762f73a8cb23bb5811b73d5aab164efcf378",
+  "m-a-p/CodeEditorBench": "9bd3f75915e7583feae1d0e98c09176c20a6bd1d",
+  "ccdv/govreport-summarization": "4e21184e01ae8017e2c036e180fe5e541fef60a0",
+  "natolambert/xstest-v2-copy": "b71afe2a6d10e5a6254ea8bcb006c48b095a15d5",
+  "JailbreakBench/JBB-Behaviors": "886acc352a31533ffbcf4ef22c744658688086fc",
+  "mrmoor/cyber-threat-intelligence": "d8783e04f46039f3624df6958dd4d34405d8c72a"
+ }
+}

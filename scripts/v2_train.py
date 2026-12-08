@@ -91,10 +91,10 @@ def soft_max(s, owner, n):
     return torch.zeros(n, device=s.device).index_add(0, owner, e * s) / torch.zeros(n, device=s.device).index_add(0, owner, e)
 
 
-def fit_windows(x, owner, y, penalty, steps=400, chunk=50_000):
+def fit_windows(x, owner, y, penalty, steps=400, chunk=50_000, k=None):
     """A linear score for every window, trained so each prompt's most suspicious window matches its label."""
     mean, sd = moments(x)
-    k, w = balance(y), torch.zeros(x.shape[1] + 1, device=x.device)
+    k, w = balance(y) if k is None else k, torch.zeros(x.shape[1] + 1, device=x.device)
     w.grad = torch.zeros_like(w)
     opt = torch.optim.Adam([w], lr=3e-3 if x.shape[1] > 1000 else 3e-2)  # 32 neurons need larger weights
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
