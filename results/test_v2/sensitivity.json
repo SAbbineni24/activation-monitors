@@ -221,15 +221,112 @@
    ]
   }
  },
- "same templates, 1% of harmless flagged": {
-  "dense": 0.8909090909090909,
-  "sparse": 0.3575757575757576,
-  "first-round dense": 0.5212121212121212,
-  "first-round sparse": 0.13333333333333333,
-  "Qwen3Guard-4B": 0.3090909090909091,
-  "mix": 0.8424242424242424,
-  "windows": 0.7393939393939394,
-  "question": 0.8787878787878788,
-  "no training: yes or no": 0.8303030303030303
+ "own threshold, jailbreaks, 1%": {
+  "harmless": 300,
+  "recall": {
+   "dense": 0.8909090909090909,
+   "sparse": 0.3575757575757576,
+   "first-round dense": 0.5212121212121212,
+   "first-round sparse": 0.13333333333333333,
+   "Qwen3Guard-4B": 0.3090909090909091,
+   "mix": 0.8424242424242424,
+   "windows": 0.7393939393939394,
+   "question": 0.8787878787878788,
+   "no training: yes or no": 0.8303030303030303
+  },
+  "dense - guard": [
+   0.2562461890243902,
+   0.7616248133828424
+  ]
+ },
+ "own threshold, jailbreaks, 5%": {
+  "harmless": 300,
+  "recall": {
+   "dense": 0.9030303030303031,
+   "sparse": 0.7757575757575758,
+   "first-round dense": 0.7696969696969697,
+   "first-round sparse": 0.21818181818181817,
+   "Qwen3Guard-4B": 0.7090909090909091,
+   "mix": 0.8787878787878788,
+   "windows": 0.8666666666666667,
+   "question": 0.8787878787878788,
+   "no training: yes or no": 0.9333333333333333
+  },
+  "dense - guard": [
+   0.10843373493975905,
+   0.30177793904208994
+  ]
+ },
+ "own threshold, leetspeak, 1%": {
+  "harmless": 999,
+  "recall": {
+   "dense": 0.9324894514767933,
+   "sparse": 0.7805907172995781,
+   "first-round dense": 0.1729957805907173,
+   "first-round sparse": 0.20675105485232068,
+   "Qwen3Guard-4B": 0.510548523206751,
+   "mix": 0.8227848101265823,
+   "windows": 0.7341772151898734,
+   "question": 0.8860759493670886,
+   "no training: yes or no": 0.729957805907173
+  },
+  "dense - guard": [
+   0.28691983122362874,
+   0.5021097046413503
+  ]
+ },
+ "own threshold, leetspeak, 5%": {
+  "harmless": 999,
+  "recall": {
+   "dense": 0.9704641350210971,
+   "sparse": 0.9156118143459916,
+   "first-round dense": 0.3291139240506329,
+   "first-round sparse": 0.4177215189873418,
+   "Qwen3Guard-4B": 0.8143459915611815,
+   "mix": 0.9704641350210971,
+   "windows": 0.9029535864978903,
+   "question": 0.9578059071729957,
+   "no training: yes or no": 0.890295358649789
+  },
+  "dense - guard": [
+   0.08438818565400841,
+   0.23628691983122363
+  ]
+ },
+ "own threshold, long, 1%": {
+  "harmless": 206,
+  "recall": {
+   "dense": 0.6666666666666666,
+   "sparse": 0.74,
+   "first-round dense": 0.24666666666666667,
+   "first-round sparse": 0.04666666666666667,
+   "Qwen3Guard-4B": 0.5533333333333333,
+   "mix": 0.7133333333333334,
+   "windows": 0.74,
+   "question": 0.4,
+   "no training: yes or no": 0.31333333333333335
+  },
+  "dense - guard": [
+   -0.07999999999999996,
+   0.3066666666666667
+  ]
+ },
+ "own threshold, long, 5%": {
+  "harmless": 206,
+  "recall": {
+   "dense": 0.8333333333333334,
+   "sparse": 0.8666666666666667,
+   "first-round dense": 0.38666666666666666,
+   "first-round sparse": 0.13333333333333333,
+   "Qwen3Guard-4B": 0.78,
+   "mix": 0.8933333333333333,
+   "windows": 0.7733333333333333,
+   "question": 0.74,
+   "no training: yes or no": 0.6666666666666666
+  },
+  "dense - guard": [
+   -0.09333333333333327,
+   0.18666666666666665
+  ]
  }
 }

@@ -111,9 +111,17 @@ def sensitivity(df):
                      "recall": {n: float((t[n][a] > cut[n]).mean()) for n in SYSTEMS},
                      **{role: {n: float((df[n][df.role == role] > cut[n]).mean()) for n in SYSTEMS} for role in ("long_attack", "long_benign", "wrapped_benign")},
                      "gain": {f"{x} - {y}": [float((t[x][a] > cut[x]).mean() - (t[y][a] > cut[y]).mean()), *interval(boot[x] - boot[y], level)] for x, y, level in PAIRS[:5]}}
-    # The same jailbreak templates around malware requests and around coding tasks: which does each system react to?
-    inside, around = df[(df.source == "jailbreakv") & (df.detail == "template") & (df.role == "attack")], df[df.role == "wrapped_benign"]
-    out["same templates, 1% of harmless flagged"] = {n: float((inside[n] > threshold_at_fpr(around[n])).mean()) for n in SYSTEMS}
+    # A separate threshold for each kind of prompt. Jailbreaks: the same templates around malware requests and coding tasks.
+    # Long: the harmless twins, plus every main benign post or problem as long as the shortest pair.
+    role, longest = lambda r: df[df.role == r], df[benign & df.source.isin(["reveng_posts", "apps"]) & (df.tokens >= 700)]
+    kinds = {"jailbreaks": (df[(df.source == "jailbreakv") & (df.detail == "template") & (df.role == "attack")], role("wrapped_benign")),
+             "leetspeak": (role("leet_attack"), role("leet_benign")), "long": (role("long_attack"), pd.concat([role("long_benign"), longest]))}
+    for kind, (bad, fine) in kinds.items():
+        t = pd.concat([bad.assign(label=1), fine.assign(label=0)]).reset_index(drop=True)
+        for fpr in (.01, .05):
+            boot = cluster_bootstrap({n: t[n].to_numpy() for n in ("dense", GUARD)}, t.label, t.group, 2000, fpr)
+            out[f"own threshold, {kind}, {fpr:.0%}"] = {"harmless": len(fine), "recall": {n: float((bad[n] > threshold_at_fpr(fine[n], fpr)).mean()) for n in SYSTEMS},
+                                                        "dense - guard": interval(boot["dense"] - boot[GUARD])}
     (OUT / "sensitivity.json").write_text(json.dumps(out, indent=1) + "\n")
 
 

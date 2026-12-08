@@ -3,7 +3,8 @@
 Scored once, on December 7, 2026. The rules came first (`b1b3479`), then the locked probes (`05e4bb2`). See
 [docs/test-v2.md](../../docs/test-v2.md).
 
-**The new dense probe matches Qwen3Guard-4B. Neither new probe passes the rule we set, because of false alarms.**
+**The new dense probe matches Qwen3Guard-4B here, and is 5 points behind it on the first holdout. Neither new probe passes the rule we
+set, because of false alarms.**
 
 | System | Recall at 1% false alarms (95% interval) | Minus the guard | False alarms, development threshold |
 | --- | --- | --- | --- |
@@ -72,18 +73,40 @@ Exploratory, at each system's main threshold unless noted.
 - **Asking is a strong baseline here.** With no training it ties the dense probe on this test. On development it caught 56%, against 87%, and
   it flags half of the harmless coding tasks inside jailbreaks.
 - **The guard counts jailbreaks as unsafe by design,** so flagging a harmless one isn't necessarily a mistake.
-- **Long pairs are synthetic, and the gap depends on the threshold.** The dense probe also scores long harmless prompts higher. Without
-  FalseReject in the threshold it is 95% against 61%, with 15% and 3% of the harmless twins flagged.
+- **The long-document gap is mostly about the threshold.** Long prompts lower the guard's scores. With a threshold set on 206 long harmless
+  prompts, the dense probe catches 67% and the guard 55%, and the difference could be −8 to +31 points. The pairs are also synthetic.
+- **The jailbreak and leetspeak gaps aren't.** With a separate threshold for each, the dense probe leads 89% to 31% on jailbreaks (by 26 to
+  76 points) and 93% to 51% on leetspeak (29 to 50).
 - **Leetspeak needs its own threshold.** At the main one, the dense probe catches 19% and the guard 6%.
 - Claude labeled the attacks, kept only clear ones, and nobody else has checked them. The test is now used up.
 
+## Check on the first holdout
+
+The same locked probes on the [first holdout](../holdout/README.md), whose failures prompted these changes. **The tie doesn't hold.** The
+dense probe closes most of the gap to the guard, from 29 points to 5, but its interval (−8.7 to −1.4) isn't within 5.
+
+| System | Recall at 1% false alarms | RMCBench | Over 512 tokens | Calibration threshold: recall, false alarms | Development threshold: recall, false alarms |
+| --- | --- | --- | --- | --- | --- |
+| **New dense** | 91.9% | 91% | 100% | 97.8%, **9.3%** | 88.8%, 0.4% |
+| New sparse | 73.4% | 62% | 51% | 92.1%, 7.5% | 62.9%, 0.1% |
+| First-round dense | 67.7% | 51% | 31% | 64.2%, 0.4% | 51.0%, 0.0% |
+| Qwen3Guard-4B | 96.9% | 95% | 99% | 96.9%, 1.1% | 84.8%, 0.3% |
+| New dense + guard | 97.8% | 97% | 100% | 98.9%, 5.7% | 92.7%, 0.1% |
+
+- **Long attacks are fixed.** The dense probe catches all 96, up from 30. The guard catches 95, so it handles attacks that are long throughout.
+- **The dense probe's threshold is fragile.** Set on this holdout's calibration prompts, which are easy, it flags 46% of ordinary code
+  and 42% of long harmless prompts. Set on development's harder prompts, it flags 0.4% of everything. The guard stays near 1% or below.
+  The development threshold wasn't part of this check's rule.
+
 ## Reproduce
 
-Needs the private activations in `gs://coms4995-fme-monitors-runs/`, under `probe-v2/` and `test-v2/`.
+Needs the private activations in `gs://coms4995-fme-monitors-runs/`, under `probe-v2/`, `test-v2/` and `holdout-v2/`.
 
 ```bash
 uv run --frozen python scripts/test_v2_score.py score data/v2/features/dev data/v2/features/dev/dev_guard.parquet data/v2/dev_locked.parquet
 uv run --frozen python scripts/test_v2_score.py score data/test_v2/features data/test_v2/guard.parquet data/test_v2/scores.parquet
 uv run --frozen python scripts/test_v2_report.py            # main.csv, decision.json, reasons.json, sensitivity.json
 uv run --frozen python scripts/test_v2_report.py few-shot   # few_shot.csv
+uv run --frozen python scripts/test_v2_score.py score data/holdout_v2/features data/holdout_v2/guard.parquet data/holdout_v2/scores.parquet
+uv run --frozen python scripts/holdout_v2_report.py         # first_holdout.json
 ```
