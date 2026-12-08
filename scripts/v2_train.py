@@ -62,10 +62,10 @@ def moments(x, chunk=50_000):
     return mean.float(), (square / len(x) - mean ** 2).clamp(min=1e-12).sqrt().float()
 
 
-def fit_pooled(x, y, C):
+def fit_pooled(x, y, C, k=None):
     """Logistic regression on standardized features, with scikit-learn's meaning of C. Returns (weights, bias) for raw features."""
     mean, sd = moments(x)
-    z, k = (x - mean) / sd, balance(y)
+    z, k = (x - mean) / sd, balance(y) if k is None else k
     w = torch.zeros(x.shape[1] + 1, device=x.device, requires_grad=True)
     opt = torch.optim.LBFGS([w], max_iter=300, history_size=20, line_search_fn="strong_wolfe", tolerance_grad=1e-6)
 

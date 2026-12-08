@@ -8,6 +8,7 @@ The original study follows [docs/protocol.md](docs/protocol.md).
 - [Probe selection](results/probe_selection/README.md) compares dense settings and fold-local neuron selection.
 - [Probe robustness](results/probe_robustness/README.md) covers benign rewrites, long inputs, and threshold drift.
 - [Fresh holdout results](results/holdout/README.md) compare the two locked candidates with the original probes and Qwen3Guard-4B under the [holdout protocol](docs/holdout.md).
+- [Second-round probes](results/probe_v2/README.md) add new training data, short windows and a hidden question. [Test v2](results/test_v2/README.md) scores them on a second holdout under its [protocol](docs/test-v2.md).
 
 ## Setup
 
@@ -31,3 +32,6 @@ protocol, and is responsible for the results.
 
 GPT-6.2 Sol in Codex ran the follow-up development experiments. Claude Opus 5.5 in Claude Code reviewed the
 holdout protocol and implemented the evaluation. These follow-up runs were coordinated through T3 Code.
+
+Gemini 4 Hydrogen in Antigravity audited 20 holdout labels. For the second round, Claude Opus 5.5 proposed and built the new probes and test
+set and labeled its attacks, and OpenAI's gpt-oss-safeguard-20b labeled the training prompts.

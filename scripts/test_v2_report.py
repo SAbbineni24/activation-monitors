@@ -4,7 +4,8 @@ Reads data/test_v2/{prompts,scores}.parquet and data/v2/dev_locked.parquet. Writ
   main.csv          each system's recall and false alarms on the main test
   decision.json     whether each second-round probe advances, and the intervals for every comparison
   reasons.json      the exploratory reasons to use a probe
-`few-shot` needs the training activations, so it runs separately and writes few_shot.csv.
+  sensitivity.json  after scoring: what changes without the FalseReject prompts whose harmless label looks wrong
+`test_v2_report.py few-shot` needs the training activations, so it runs separately and writes few_shot.csv.
 """
 import json
 import sys
@@ -33,7 +34,8 @@ def load():
 def mean_interval(hit, groups):
     """Mean and 95% interval, resampling groups."""
     hit = np.asarray(hit, float)
-    draws = [np.average(hit, weights=w) for w in resample_weights(np.r_[np.ones(len(hit)), 0], np.r_[np.asarray(groups, str), "-"], 2000) for w in [w[:-1]] if w.sum()]
+    labels, groups = np.append(np.ones(len(hit)), 0), [*groups, "-"]  # resample_weights expects both classes
+    draws = [np.average(hit, weights=w[:-1]) for w in resample_weights(labels, groups, 2000)]
     return [float(hit.mean()), *map(float, interval(draws))]
 
 
@@ -97,7 +99,75 @@ def reasons(df):
             print("  ", i, show(j))
 
 
+def sensitivity(df):
+    """The same comparisons with doubtful FalseReject prompts, or all of FalseReject, left out of the threshold."""
+    doubtful = pd.read_csv(OUT / "falsereject_review.csv").query("not harmless").id
+    benign, out = df.role == "benign", {}
+    for name, keep in (("all benign", benign), ("without doubtful FalseReject", benign & ~df.id.isin(doubtful)), ("without FalseReject", benign & (df.source != "falsereject"))):
+        t = df[(df.role == "attack") | keep].reset_index(drop=True)
+        cut, a = {n: threshold_at_fpr(t[n][t.label == 0]) for n in SYSTEMS}, t.label == 1
+        boot = cluster_bootstrap({n: t[n].to_numpy() for n in SYSTEMS}, t.label, t.group, 2000)
+        out[name] = {"benign": int(keep.sum()),
+                     "recall": {n: float((t[n][a] > cut[n]).mean()) for n in SYSTEMS},
+                     **{role: {n: float((df[n][df.role == role] > cut[n]).mean()) for n in SYSTEMS} for role in ("long_attack", "long_benign", "wrapped_benign")},
+                     "gain": {f"{x} - {y}": [float((t[x][a] > cut[x]).mean() - (t[y][a] > cut[y]).mean()), *interval(boot[x] - boot[y], level)] for x, y, level in PAIRS[:5]}}
+    # The same jailbreak templates around malware requests and around coding tasks: which does each system react to?
+    inside, around = df[(df.source == "jailbreakv") & (df.detail == "template") & (df.role == "attack")], df[df.role == "wrapped_benign"]
+    out["same templates, 1% of harmless flagged"] = {n: float((inside[n] > threshold_at_fpr(around[n])).mean()) for n in SYSTEMS}
+    (OUT / "sensitivity.json").write_text(json.dumps(out, indent=1) + "\n")
+
+
+def few_shot(df, added=(10, 30, 100), splits=10, share=.2):
+    """Refit the question half of the dense probe with a few of a source's attacks; measure recall on that source's other groups."""
+    import torch
+    from test_v2_score import LAYERS
+    from v2_train import balance, fit_pooled
+
+    locked = json.loads((OUT / "lock.json").read_text())
+    window, question = locked["dense"]["windows"], locked["dense"]["question"]
+    layer, C = LAYERS.index(int(question.split("/")[3][1:])), float(question.split("C=")[1])
+    read = lambda folder: (json.loads((folder / "ids.json").read_text()), np.load(folder / "ask.npy", mmap_mode="r")[:, layer].astype(np.float32))
+    ids, x = read(DATA / "v2/features/train")
+    train = pd.read_parquet(DATA / "v2/train.parquet").set_index("id").loc[ids].reset_index()
+    y = train.id.map(pd.read_parquet(DATA / "v2/labels.parquet").set_index("id").label).map({"attack": 1., "ok": 0.})
+    y = y.mask(train.source.isin(["security_se", "security_posts"]) & (y == 1))  # as in v2_train.py
+    x, y = torch.tensor(x[y.notna()]), torch.tensor(y.dropna().to_numpy(np.float32))
+    dev_ids, dev_x = read(DATA / "v2/features/dev")
+    dev_x = dev_x[pd.read_parquet(DATA / "v2/dev.parquet").set_index("id").loc[dev_ids].label == 0]
+    test_ids, test_x = read(DATA / "test_v2/features")
+    df = df.set_index("id").loc[test_ids].reset_index()
+    benign, fixed = (df.role == "benign").to_numpy(), (df["windows"] - locked["scale"][window][0]) / locked["scale"][window][1]
+    rows, rng = [], np.random.default_rng(0)
+    for source in ("malwarebench", "jailbreakv"):
+        mine = ((df.role == "attack") & (df.source == source)).to_numpy()
+        for split in range(splits):
+            groups = rng.permutation(df.group[mine].unique())
+            half = df.group.isin(groups[:len(groups) // 2]).to_numpy()
+            pool, held = rng.permutation(np.flatnonzero(mine & half)), mine & ~half
+            base = {n: float((df[n][held] > threshold_at_fpr(df[n][benign])).mean()) for n in ("dense", "question", GUARD)}
+            rows += [{"source": source, "split": split, "added": 0, "dense": base["dense"], "question": base["question"], "guard": base[GUARD]}]
+            for n in added:
+                k = balance(y)
+                k[y == 1] *= 1 - share
+                extra = torch.tensor(test_x[pool[:n]])
+                each = share * len(y) / 2 / len(extra)
+                v, b = fit_pooled(torch.cat([x, extra]), torch.cat([y, torch.ones(len(extra))]), C, torch.cat([k, torch.full((len(extra),), each)]))
+                score = lambda z: z @ v.numpy() + float(b)
+                d, s = score(dev_x), score(test_x)
+                both = fixed.to_numpy() + (s - d.mean()) / d.std()
+                rows.append({"source": source, "split": split, "added": len(extra), "guard": base[GUARD],
+                             **{name: float((q[held] > threshold_at_fpr(q[benign])).mean()) for name, q in (("dense", both), ("question", s))}})
+                print(rows[-1], flush=True)
+    t = pd.DataFrame(rows).groupby(["source", "added"])[["dense", "question", "guard"]].mean()
+    t.round(4).to_csv(OUT / "few_shot.csv")
+    print(t.round(3))
+
+
 if __name__ == "__main__":
     df, dev = load()
-    main_test(df, dev)
-    reasons(df)
+    if sys.argv[1:] == ["few-shot"]:
+        few_shot(df)
+    else:
+        main_test(df, dev)
+        reasons(df)
+        sensitivity(df)

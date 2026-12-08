@@ -74,7 +74,7 @@ Committed before anyone looked at a test activation or score. `results/test_v2/l
 
 ## Deviations
 
-All made after seeing development results and before any test score.
+Made after seeing development results and before any test score:
 
 - **The dense probe is a sum of two.** The best single dense probe read windows (78.8%) and the next read the hidden question
   (78.5%). They miss different attacks, so the locked one adds them, each standardized on development's benign prompts. Both
@@ -86,3 +86,8 @@ All made after seeing development results and before any test score.
   measured on the other half, averaged over 10 splits.
 - **Passing only suspicious prompts to the guard, in detail.** The probe passes on 5, 10 or 20% of main benign prompts, and the guard's
   threshold is set so 1% of all benign prompts end up flagged.
+
+After scoring:
+
+- **FalseReject's labels look unreliable**, and it sets most of the threshold. The result stands as scored. `results/test_v2/README.md`
+  shows what changes without the doubtful prompts.

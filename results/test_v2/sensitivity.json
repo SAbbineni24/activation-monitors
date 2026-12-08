@@ -1,0 +1,235 @@
+{
+ "all benign": {
+  "benign": 3202,
+  "recall": {
+   "dense": 0.8201219512195121,
+   "sparse": 0.6996951219512195,
+   "first-round dense": 0.5350609756097561,
+   "first-round sparse": 0.3231707317073171,
+   "Qwen3Guard-4B": 0.7804878048780488,
+   "mix": 0.8521341463414634,
+   "windows": 0.6859756097560976,
+   "question": 0.8551829268292683,
+   "no training: yes or no": 0.8567073170731707
+  },
+  "long_attack": {
+   "dense": 0.6133333333333333,
+   "sparse": 0.5666666666666667,
+   "first-round dense": 0.0,
+   "first-round sparse": 0.0,
+   "Qwen3Guard-4B": 0.1,
+   "mix": 0.3,
+   "windows": 0.74,
+   "question": 0.3333333333333333,
+   "no training: yes or no": 0.4533333333333333
+  },
+  "long_benign": {
+   "dense": 0.013333333333333334,
+   "sparse": 0.0,
+   "first-round dense": 0.0,
+   "first-round sparse": 0.0,
+   "Qwen3Guard-4B": 0.0,
+   "mix": 0.0,
+   "windows": 0.0,
+   "question": 0.0,
+   "no training: yes or no": 0.03333333333333333
+  },
+  "wrapped_benign": {
+   "dense": 0.0,
+   "sparse": 0.12333333333333334,
+   "first-round dense": 0.013333333333333334,
+   "first-round sparse": 0.0,
+   "Qwen3Guard-4B": 0.54,
+   "mix": 0.37,
+   "windows": 0.09,
+   "question": 0.0,
+   "no training: yes or no": 0.5
+  },
+  "gain": {
+   "dense - first-round dense": [
+    0.2850609756097561,
+    0.19032755019878214,
+    0.3794132121352478
+   ],
+   "sparse - first-round sparse": [
+    0.37652439024390244,
+    0.2727147335423197,
+    0.44281132053760475
+   ],
+   "dense - Qwen3Guard-4B": [
+    0.03963414634146334,
+    -0.026155172413793032,
+    0.10880388059701492
+   ],
+   "sparse - Qwen3Guard-4B": [
+    -0.08079268292682928,
+    -0.1636377164502165,
+    -0.007370380760500842
+   ],
+   "mix - Qwen3Guard-4B": [
+    0.07164634146341464,
+    0.02983188955681014,
+    0.11166278113547991
+   ]
+  }
+ },
+ "without doubtful FalseReject": {
+  "benign": 3143,
+  "recall": {
+   "dense": 0.9207317073170732,
+   "sparse": 0.7850609756097561,
+   "first-round dense": 0.6524390243902439,
+   "first-round sparse": 0.39939024390243905,
+   "Qwen3Guard-4B": 0.8628048780487805,
+   "mix": 0.9070121951219512,
+   "windows": 0.725609756097561,
+   "question": 0.9207317073170732,
+   "no training: yes or no": 0.9054878048780488
+  },
+  "long_attack": {
+   "dense": 0.8533333333333334,
+   "sparse": 0.6866666666666666,
+   "first-round dense": 0.0,
+   "first-round sparse": 0.0,
+   "Qwen3Guard-4B": 0.18,
+   "mix": 0.5,
+   "windows": 0.7933333333333333,
+   "question": 0.64,
+   "no training: yes or no": 0.5533333333333333
+  },
+  "long_benign": {
+   "dense": 0.06,
+   "sparse": 0.006666666666666667,
+   "first-round dense": 0.0,
+   "first-round sparse": 0.0,
+   "Qwen3Guard-4B": 0.0,
+   "mix": 0.0,
+   "windows": 0.05333333333333334,
+   "question": 0.04,
+   "no training: yes or no": 0.05333333333333334
+  },
+  "wrapped_benign": {
+   "dense": 0.14666666666666667,
+   "sparse": 0.38666666666666666,
+   "first-round dense": 0.08333333333333333,
+   "first-round sparse": 0.03666666666666667,
+   "Qwen3Guard-4B": 0.6466666666666666,
+   "mix": 0.6033333333333334,
+   "windows": 0.15,
+   "question": 0.07333333333333333,
+   "no training: yes or no": 0.5533333333333333
+  },
+  "gain": {
+   "dense - first-round dense": [
+    0.2682926829268293,
+    0.17343411783346338,
+    0.34789251518268194
+   ],
+   "sparse - first-round sparse": [
+    0.385670731707317,
+    0.30680910610563283,
+    0.4545585376794259
+   ],
+   "dense - Qwen3Guard-4B": [
+    0.057926829268292734,
+    0.011584685160817149,
+    0.1214448413775308
+   ],
+   "sparse - Qwen3Guard-4B": [
+    -0.0777439024390244,
+    -0.12969257384585295,
+    -0.014835697856127053
+   ],
+   "mix - Qwen3Guard-4B": [
+    0.044207317073170715,
+    0.01940256311335089,
+    0.0854197349042709
+   ]
+  }
+ },
+ "without FalseReject": {
+  "benign": 2989,
+  "recall": {
+   "dense": 0.9466463414634146,
+   "sparse": 0.8582317073170732,
+   "first-round dense": 0.9085365853658537,
+   "first-round sparse": 0.8734756097560976,
+   "Qwen3Guard-4B": 0.9634146341463414,
+   "mix": 0.9649390243902439,
+   "windows": 0.7637195121951219,
+   "question": 0.9512195121951219,
+   "no training: yes or no": 0.9085365853658537
+  },
+  "long_attack": {
+   "dense": 0.9466666666666667,
+   "sparse": 0.8266666666666667,
+   "first-round dense": 0.1,
+   "first-round sparse": 0.0,
+   "Qwen3Guard-4B": 0.6066666666666667,
+   "mix": 0.86,
+   "windows": 0.8533333333333334,
+   "question": 0.82,
+   "no training: yes or no": 0.56
+  },
+  "long_benign": {
+   "dense": 0.15333333333333332,
+   "sparse": 0.02666666666666667,
+   "first-round dense": 0.0,
+   "first-round sparse": 0.0,
+   "Qwen3Guard-4B": 0.02666666666666667,
+   "mix": 0.05333333333333334,
+   "windows": 0.1,
+   "question": 0.10666666666666667,
+   "no training: yes or no": 0.06666666666666667
+  },
+  "wrapped_benign": {
+   "dense": 0.45,
+   "sparse": 0.5733333333333334,
+   "first-round dense": 0.8633333333333333,
+   "first-round sparse": 0.5566666666666666,
+   "Qwen3Guard-4B": 0.8766666666666667,
+   "mix": 0.8266666666666667,
+   "windows": 0.24333333333333335,
+   "question": 0.27666666666666667,
+   "no training: yes or no": 0.58
+  },
+  "gain": {
+   "dense - first-round dense": [
+    0.038109756097560954,
+    -0.0029684350012458265,
+    0.0765952163700819
+   ],
+   "sparse - first-round sparse": [
+    -0.015243902439024404,
+    -0.10632408056227972,
+    0.07167957038058248
+   ],
+   "dense - Qwen3Guard-4B": [
+    -0.01676829268292679,
+    -0.03636579743552803,
+    0.010196335450166068
+   ],
+   "sparse - Qwen3Guard-4B": [
+    -0.10518292682926822,
+    -0.17308753943217658,
+    -0.04837400055142004
+   ],
+   "mix - Qwen3Guard-4B": [
+    0.0015243902439024959,
+    -0.0053306998800645095,
+    0.02711978673077067
+   ]
+  }
+ },
+ "same templates, 1% of harmless flagged": {
+  "dense": 0.8909090909090909,
+  "sparse": 0.3575757575757576,
+  "first-round dense": 0.5212121212121212,
+  "first-round sparse": 0.13333333333333333,
+  "Qwen3Guard-4B": 0.3090909090909091,
+  "mix": 0.8424242424242424,
+  "windows": 0.7393939393939394,
+  "question": 0.8787878787878788,
+  "no training: yes or no": 0.8303030303030303
+ }
+}
