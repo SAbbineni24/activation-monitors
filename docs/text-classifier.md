@@ -37,4 +37,5 @@ If both of the first two hold, we report the first. Also reported: both at their
 
 ## Deviations
 
-None.
+- **At most 2 epochs, not 3,** to stay within two GPU hours. We changed this minutes into the first run, before it had produced any score. Two epochs is still about twice the
+  original study's training steps. This leaves 4 settings, not 6.

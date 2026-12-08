@@ -24,7 +24,7 @@ from v3_train import ROUNDS, report, training_labels, weights_for
 
 SIZES = {"base": ("answerdotai/ModernBERT-base", "8949b909ec900327062f0ebf497f51aef5e6f0c8"),
          "large": ("answerdotai/ModernBERT-large", "45bb4654a4d5aaff24dd11d4781fa46d39bf8c13")}
-EPOCHS, SEEDS, LR, BATCH, MAX_TOKENS = 3, 3, 3e-5, 32, 8192
+EPOCHS, SEEDS, LR, BATCH, MAX_TOKENS = 2, 3, 3e-5, 32, 8192
 OUT = RESULTS / "text_classifier_v3"
 TESTS = {"holdout": DATA / "holdout_prompts.parquet", "test_v2": DATA / "test_v2/prompts.parquet", "test_v3": DATA / "test_v3/prompts.parquet"}
 
