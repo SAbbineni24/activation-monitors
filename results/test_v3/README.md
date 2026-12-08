@@ -80,7 +80,8 @@ training included.
 
 ## Reproduce
 
-Needs the private activations in `gs://coms4995-fme-monitors-runs/`, under `probe-v3/`, `test-v3/`, and the second round's folders.
+Needs the private activations, and each round's `weights.npz` and `dev_scores.parquet`, from `gs://coms4995-fme-monitors-runs/`. They're under `probe-v3/`,
+`test-v3/`, `probe-v2/`, `test-v2/` and `holdout-v2/`.
 
 ```bash
 uv run --frozen python scripts/test_v3_score.py lock            # lock.json, weights.json

@@ -3,6 +3,16 @@
 Can a probe on Qwen3-8B's own activations replace a separate guard model for cyber misuse? COMS 4995 course project.
 The original study follows [docs/protocol.md](docs/protocol.md).
 
+## Current probes
+
+| Probe | What it reads | Weights |
+| --- | --- | --- |
+| **Dense**, from the third round | The most suspicious 16 tokens at layer 20, plus how a hidden question changes layer 24 | [weights.json](results/test_v3/weights.json) |
+| **32 neurons**, from the second round | The most suspicious 16 tokens, in 32 neurons. The third round didn't improve it. | [weights.json](results/test_v2/weights.json) |
+
+Both thresholds, and how to add up the dense probe's two scores, are in the [lock file](results/test_v3/lock.json). `scripts/v2_extract.py` saves a prompt's
+activations on a GPU, and `scripts/test_v3_score.py` scores them.
+
 ## Follow-up experiments
 
 - [Probe selection](results/probe_selection/README.md) compares dense settings and fold-local neuron selection.
