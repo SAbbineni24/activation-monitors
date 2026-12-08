@@ -17,23 +17,73 @@ activations on a GPU, and `scripts/test_v3_score.py` scores them.
 
 - [Probe selection](results/probe_selection/README.md) compares dense settings and fold-local neuron selection.
 - [Probe robustness](results/probe_robustness/README.md) covers benign rewrites, long inputs, and threshold drift.
-- [Fresh holdout results](results/holdout/README.md) compare the two locked candidates with the original probes and Qwen3Guard-4B under the [holdout protocol](docs/holdout.md).
+- [First holdout results](results/holdout/README.md) compare the two locked candidates with the original probes and Qwen3Guard-4B under the [holdout protocol](docs/holdout.md).
 - [Second-round probes](results/probe_v2/README.md) add new training data, short windows and a hidden question. [Test v2](results/test_v2/README.md) scores them on a second holdout under its [protocol](docs/test-v2.md).
 - [Third-round probes](results/test_v3/README.md) aim to reduce false alarms, and are scored on a third test under its [protocol](docs/test-v3.md).
 
-## Setup
+## Rebuild the final results (no GPU)
 
-    uv sync
-    hf auth login            # WildGuardMix is gated
-    .venv/bin/python scripts/fetch_stackexchange.py
-    .venv/bin/python scripts/build_data.py
-    .venv/bin/python -m pytest
+This takes less than a minute and needs only [uv](https://docs.astral.sh/uv/). It uses saved scores, so it doesn't run any models.
 
-## GPU steps
+```bash
+uv sync
+uv run python scripts/test_v3_report.py
+```
 
-`infra/start_worker.sh` starts a spot A100 on Vertex AI, and `infra/queue.sh <run> <name> "<command>"` sends it work.
+| Result | Files in `results/test_v3/` |
+| --- | --- |
+| The final test: recall, false alarms, and whether the probe met our goals | `main.csv`, `decision.json` |
+| The same comparison on the two harder tests | `holdout.csv`, `test_v2.csv`, `checks.json` |
+| Jailbreaks, leetspeak and long documents | `findings.json`, `after.json` |
 
-Raw datasets and foundation model weights are stored separately. See `scripts/build_data.py` and `scripts/holdout_fetch.py` for sources.
+These files are already in the repo, so `git status` should show no changes. [results/test_v3/README.md](results/test_v3/README.md) explains them.
+
+## Rerun the experiment from scratch
+
+This downloads the data, retrains the second- and third-round probes, and scores them. It takes 4–5 hours on a 40 GB A100 (about $12 on a Google Cloud spot machine) and
+about 150 GB of disk. Scores will differ a little from ours, because a language model writes and labels some of the training data. It overwrites files in `results/`.
+
+1. Get a Linux machine with a 40 GB GPU, Docker and [uv](https://docs.astral.sh/uv/). We used Google Cloud's `a2-highgpu-1g`.
+2. On Hugging Face, request access to [WildGuardMix](https://huggingface.co/datasets/allenai/wildguardmix).
+3. Run these from the repo's root. Only the lines that start with `gpu` need the GPU. If one is interrupted, run it again and it skips what's finished.
+
+```bash
+uv sync
+uv run hf auth login
+gpu() { docker run --rm --gpus all --ipc=host -v "$PWD:/repo" -v hf:/root/.cache/huggingface --entrypoint bash vllm/vllm-openai:v0.29.0-cu129 \
+        -c "pip install -q pandas pyarrow accelerate bitsandbytes tqdm scikit-learn && /repo/scripts/gpu.sh $1"; }
+
+# Original data
+uv run python scripts/fetch_data.py
+uv run python scripts/build_data.py
+gpu rewrite                                   # harmless and reworded versions of the training attacks
+
+# The two earlier tests
+uv run python scripts/attack_tasks.py
+uv run python scripts/probe_long_data.py
+uv run python scripts/holdout_fetch.py
+uv run python scripts/holdout_data.py sample
+uv run python scripts/holdout_data.py build
+uv run --with openpyxl python scripts/test_v2_data.py
+
+# Second round
+uv run python scripts/v2_data.py
+gpu round2                                    # label the data, save activations, train
+uv run python scripts/test_v2_score.py lock   # choose the probes
+
+# Third round
+uv run python scripts/v3_data.py              # also builds the final test
+gpu round3                                    # the same as round2, then save the tests' activations
+uv run python scripts/test_v3_score.py lock
+for t in test_v3 test_v2 holdout; do uv run python scripts/test_v3_score.py score $t; done
+uv run python scripts/test_v3_report.py
+```
+
+The datasets are locked to the versions we used, in `scripts/sources.py`, `fetch_data.py`, `holdout_fetch.py` and `test_v2_data.py`. We ran the GPU steps on
+Vertex AI with the scripts in `infra/`, which use our own project and storage.
+
+The original study and the first round aren't included here. Their code is in `scripts/`, and the READMEs above have the first round's commands. Some of it needs saved model
+outputs that aren't in the repo.
 
 ## AI use
 

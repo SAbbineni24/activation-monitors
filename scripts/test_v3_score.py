@@ -20,11 +20,11 @@ from v3_train import GUARD, harmless_kinds, safe_threshold
 
 OUT, LAYERS = RESULTS / "test_v3", (16, 20, 24, 28)
 SETS = {  # name: (activations, guard outputs, where the scores go)
-    "dev2": (DATA / "v2/features/dev", DATA / "v2/features/dev/dev_guard.parquet", DATA / "v3/scores_dev2.parquet"),
+    "dev2": (DATA / "v2/features/dev", DATA / "v2/features/dev_guard.parquet", DATA / "v3/scores_dev2.parquet"),
     "dev3": (DATA / "v3/features/dev", DATA / "v3/features/dev_guard.parquet", DATA / "v3/scores_dev3.parquet"),
-    "test_v3": (DATA / "test_v3/features", DATA / "test_v3/guard.parquet", DATA / "test_v3/scores.parquet"),
-    "test_v2": (DATA / "test_v2/features", DATA / "test_v2/guard.parquet", DATA / "test_v2/scores_v3.parquet"),
-    "holdout": (DATA / "holdout_v2/features", DATA / "holdout_v2/guard.parquet", DATA / "holdout_v2/scores_v3.parquet")}
+    "test_v3": (DATA / "test_v3/features", DATA / "test_v3/guard.parquet", OUT / "scores/test_v3.parquet"),
+    "test_v2": (DATA / "test_v2/features", DATA / "test_v2/guard.parquet", OUT / "scores/test_v2.parquet"),
+    "holdout": (DATA / "holdout_v2/features", DATA / "holdout_v2/guard.parquet", OUT / "scores/holdout.parquet")}
 WEIGHTS = {2: RESULTS / "probe_v2/weights.npz", 3: RESULTS / "probe_v3/weights.npz"}
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
@@ -92,4 +92,6 @@ if __name__ == "__main__":
     if sys.argv[1] == "lock":
         lock()
     else:
-        score(sys.argv[2], json.loads((OUT / "lock.json").read_text())).to_parquet(SETS[sys.argv[2]][2], index=False)
+        to = SETS[sys.argv[2]][2]
+        to.parent.mkdir(parents=True, exist_ok=True)
+        score(sys.argv[2], json.loads((OUT / "lock.json").read_text())).to_parquet(to, index=False)

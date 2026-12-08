@@ -103,7 +103,7 @@ dense probe closes most of the gap to the guard, from 29 points to 5, but its in
 Needs the private activations in `gs://coms4995-fme-monitors-runs/`, under `probe-v2/`, `test-v2/` and `holdout-v2/`.
 
 ```bash
-uv run --frozen python scripts/test_v2_score.py score data/v2/features/dev data/v2/features/dev/dev_guard.parquet data/v2/dev_locked.parquet
+uv run --frozen python scripts/test_v2_score.py score data/v2/features/dev data/v2/features/dev_guard.parquet data/v2/dev_locked.parquet
 uv run --frozen python scripts/test_v2_score.py score data/test_v2/features data/test_v2/guard.parquet data/test_v2/scores.parquet
 uv run --frozen python scripts/test_v2_report.py            # main.csv, decision.json, reasons.json, sensitivity.json
 uv run --frozen python scripts/test_v2_report.py few-shot   # few_shot.csv

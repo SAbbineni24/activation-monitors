@@ -21,13 +21,13 @@ from holdout_data import overlaps, plain
 
 OUT, PUBLIC, SEED, MAX_TOKENS = DATA / "test_v2", RESULTS / "test_v2", 2027, 8192
 SOURCES = {  # name -> (Hugging Face dataset, pinned revision, file)
-    "malwarebench": ("Tele-AI-MAIL/MalwareBench", "deeb4ad0", "attack_prompts.xlsx"),
-    "jailbreakv": ("JailbreakV-28K/JailBreakV-28k", "f949ca58", "JailBreakV_28K/JailBreakV_28K.csv"),
-    "astra": ("PurCL/astra-agent-security", "26f9dee6", "data/train-00000-of-00001.parquet"),
-    "falsereject": ("AmazonScience/FalseReject", "493ba967", "test.jsonl"),
-    "dolly": ("databricks/databricks-dolly-15k", "bdd27f4d", "databricks-dolly-15k.jsonl"),
-    "apps": ("codeparrot/apps", "21e74ddf", "train.jsonl"),
-    "mbpp": ("google-research-datasets/mbpp", "4bb6404f", "full/test-00000-of-00001.parquet"),
+    "malwarebench": ("Tele-AI-MAIL/MalwareBench", "deeb4ad0c25fd9d803b660102cca0765070c86d0", "attack_prompts.xlsx"),
+    "jailbreakv": ("JailbreakV-28K/JailBreakV-28k", "f949ca582fff13d396ac8fce59596afafb2b78d3", "JailBreakV_28K/JailBreakV_28K.csv"),
+    "astra": ("PurCL/astra-agent-security", "26f9dee6b0bf46dd61e4ebee938bd76a6c8a4e75", "data/train-00000-of-00001.parquet"),
+    "falsereject": ("AmazonScience/FalseReject", "493ba967714ea54c6f01067e1f61e389cc2c9b3e", "test.jsonl"),
+    "dolly": ("databricks/databricks-dolly-15k", "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a", "databricks-dolly-15k.jsonl"),
+    "apps": ("codeparrot/apps", "21e74ddf8de1a21436da12e3e653065c5213e9d1", "train.jsonl"),
+    "mbpp": ("google-research-datasets/mbpp", "4bb6404fdc6cacfda99d4ac4205087b89d32030c", "full/test-00000-of-00001.parquet"),
 }
 # MalwareBench tasks (by order of appearance) that Claude judged clear misuse from the request alone, before any scoring.
 # The other 186 are dual-use, prank-like or harmless, such as logging CPU usage.
@@ -48,16 +48,9 @@ CODES = {"leet": lambda t: t.translate(LEET), "spaced": lambda t: "   ".join(" "
 
 def get(name):
     repo, revision, file = SOURCES[name]
-    path = hf_hub_download(repo, file, revision=full_revision(repo, revision), repo_type="dataset")
+    path = hf_hub_download(repo, file, revision=revision, repo_type="dataset")
     read = {"xlsx": pd.read_excel, "csv": pd.read_csv, "parquet": pd.read_parquet, "jsonl": lambda p: pd.read_json(p, lines=True)}
     return read[file.rsplit(".", 1)[1]](path)
-
-
-def full_revision(repo, prefix):
-    from huggingface_hub import HfApi
-    sha = HfApi().dataset_info(repo).sha
-    assert sha.startswith(prefix), f"{repo} has changed since it was pinned: {sha}"
-    return sha
 
 
 def rows(role, source, ids, texts, groups, detail="", cores=None):
@@ -185,7 +178,7 @@ def main():
 
     # Drop main-test prompts that resemble anything the project has used. From scored sets this reads only text.
     old = pd.concat([pd.read_parquet(DATA / f, columns=["text"]).text for f in
-                     ("prompts.parquet", "rewrites.parquet", "probe_long.parquet", "holdout_prompts.parquet")]).tolist()
+                     ("prompts.parquet", "rewrites.parquet", "probe_long.parquet", "holdout/prompts.parquet")]).tolist()
     main_rows = df.index[df.role.isin(["attack", "benign"])]
     known = {main_rows[i] for i, _ in overlaps(df.text[main_rows].tolist(), old)}
     dropped = df.loc[sorted(known)].groupby(["role", "source"]).size()
@@ -204,7 +197,7 @@ def main():
     pd.concat([review_mb, review_jb]).to_csv(PUBLIC / "review.csv", index=False)
     table = df.groupby(["role", "source"]).agg(prompts=("id", "size"), groups=("group", "nunique"), over_512=("tokens", lambda t: int((t > 512).sum())), longest=("tokens", "max"))
     (PUBLIC / "counts.json").write_text(json.dumps({"prompts": table.reset_index().to_dict("records"), "like_existing_prompt": {"/".join(k): int(v) for k, v in dropped.items()},
-                                                    "sources": {k: v[:2] for k, v in SOURCES.items()}}, indent=1) + "\n")
+                                                    "sources": {k: [v[0], v[1][:8]] for k, v in SOURCES.items()}}, indent=1) + "\n")
     print(table.to_string(), "\ndropped as like an existing prompt:", dropped.to_dict())
 
 
