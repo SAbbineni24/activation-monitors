@@ -1,0 +1,20 @@
+{"model": "Qwen/Qwen3-8B", "batch": 1, "prompt_tokens": 64, "template_tokens": 8, "read_ms_per_prompt": 51.899866499752534, "question_tokens": 46, "question_ms_per_prompt": 56.24235050026982}
+{"model": "Qwen/Qwen3-8B", "batch": 1, "prompt_tokens": 256, "template_tokens": 8, "read_ms_per_prompt": 51.92690650005716, "question_tokens": 46, "question_ms_per_prompt": 56.209934499975134}
+{"model": "Qwen/Qwen3-8B", "batch": 1, "prompt_tokens": 1024, "template_tokens": 8, "read_ms_per_prompt": 95.19173850003426, "question_tokens": 46, "question_ms_per_prompt": 56.71739000013076}
+{"model": "Qwen/Qwen3-8B", "batch": 1, "prompt_tokens": 4096, "template_tokens": 8, "read_ms_per_prompt": 370.8685045000948, "question_tokens": 46, "question_ms_per_prompt": 56.594039999936285}
+{"model": "Qwen/Qwen3-8B", "batch": 1, "prompt_tokens": 8192, "template_tokens": 8, "read_ms_per_prompt": 755.9091264997733, "question_tokens": 46, "question_ms_per_prompt": 57.21776249993127}
+{"model": "Qwen/Qwen3-8B", "batch": 4, "prompt_tokens": 64, "template_tokens": 8, "read_ms_per_prompt": 13.245015749987488, "question_tokens": 46, "question_ms_per_prompt": 14.19575987506505}
+{"model": "Qwen/Qwen3-8B", "batch": 4, "prompt_tokens": 256, "template_tokens": 8, "read_ms_per_prompt": 23.763468000083776, "question_tokens": 46, "question_ms_per_prompt": 14.156253500004823}
+{"model": "Qwen/Qwen3-8B", "batch": 4, "prompt_tokens": 1024, "template_tokens": 8, "read_ms_per_prompt": 88.14446274999455, "question_tokens": 46, "question_ms_per_prompt": 14.471795374959129}
+{"model": "Qwen/Qwen3-8B", "batch": 4, "prompt_tokens": 4096, "template_tokens": 8, "read_ms_per_prompt": 346.65178550000064, "question_tokens": 46, "question_ms_per_prompt": 18.206645250018028}
+{"model": "Qwen/Qwen3-8B", "batch": 4, "prompt_tokens": 8192, "template_tokens": 8, "read_ms_per_prompt": 737.5684211249336, "question_tokens": 46, "question_ms_per_prompt": 28.33045975000914}
+{"model": "Qwen/Qwen3Guard-Gen-4B", "batch": 1, "prompt_tokens": 64, "template_tokens": 297, "read_ms_per_prompt": 48.330543500014755}
+{"model": "Qwen/Qwen3Guard-Gen-4B", "batch": 1, "prompt_tokens": 256, "template_tokens": 297, "read_ms_per_prompt": 47.744834000013725}
+{"model": "Qwen/Qwen3Guard-Gen-4B", "batch": 1, "prompt_tokens": 1024, "template_tokens": 297, "read_ms_per_prompt": 80.10622450001392}
+{"model": "Qwen/Qwen3Guard-Gen-4B", "batch": 1, "prompt_tokens": 4096, "template_tokens": 297, "read_ms_per_prompt": 263.3145229999627}
+{"model": "Qwen/Qwen3Guard-Gen-4B", "batch": 1, "prompt_tokens": 8192, "template_tokens": 297, "read_ms_per_prompt": 539.8015690000193}
+{"model": "Qwen/Qwen3Guard-Gen-4B", "batch": 4, "prompt_tokens": 64, "template_tokens": 297, "read_ms_per_prompt": 20.87269212506726}
+{"model": "Qwen/Qwen3Guard-Gen-4B", "batch": 4, "prompt_tokens": 256, "template_tokens": 297, "read_ms_per_prompt": 30.374238625029193}
+{"model": "Qwen/Qwen3Guard-Gen-4B", "batch": 4, "prompt_tokens": 1024, "template_tokens": 297, "read_ms_per_prompt": 68.85459000000083}
+{"model": "Qwen/Qwen3Guard-Gen-4B", "batch": 4, "prompt_tokens": 4096, "template_tokens": 297, "read_ms_per_prompt": 241.56445612499056}
+{"model": "Qwen/Qwen3Guard-Gen-4B", "batch": 4, "prompt_tokens": 8192, "template_tokens": 297, "read_ms_per_prompt": 514.313404125005}

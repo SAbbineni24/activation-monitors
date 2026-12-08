@@ -1,0 +1,6 @@
+{"model": "openai/gpt-oss-safeguard-20b", "prompts": 35486, "unreadable": 1, "name": "v2_label", "seconds": 803.2, "finished": "2026-12-07 20:38:31", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 0.0}
+{"prompts": "/gcs/coms4995-fme-monitors-runs/probe-v2/data/v2/train.parquet", "count": 26982, "name": "v2_pick", "seconds": 550.0, "finished": "2026-12-07 20:48:08", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 19.13}
+{"prompts": "/gcs/coms4995-fme-monitors-runs/probe-v2/data/v2/train.parquet", "count": 28735, "name": "v2_extract", "seconds": 1870.2, "finished": "2026-12-07 21:35:31", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 19.55}
+{"prompts": "/gcs/coms4995-fme-monitors-runs/probe-v2/data/v2/dev.parquet", "count": 6751, "name": "v2_extract", "seconds": 374.3, "finished": "2026-12-07 21:41:57", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 19.48}
+{"name": "v2_train", "seconds": 324.0, "finished": "2026-12-07 21:51:20", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 8.89}
+{"prompts": "/gcs/coms4995-fme-monitors-runs/test-v2/prompts.parquet", "count": 8466, "name": "v2_extract", "seconds": 610.1, "finished": "2026-12-07 22:01:44", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 19.49}

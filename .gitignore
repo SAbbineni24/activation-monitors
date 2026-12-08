@@ -7,3 +7,4 @@ data/
 *.npz
 *.safetensors
 results/*.parquet
+results/**/*.parquet
