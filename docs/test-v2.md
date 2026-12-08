@@ -60,6 +60,29 @@ Named now so they aren't picked afterward. They're exploratory, with 95% interva
 | It stays cheap as prompts grow | GPU time by prompt length, against the guard |
 | It makes a guard cheaper | Recall kept when only the probe's top 5, 10 or 20% of prompts reach the guard |
 
+## Locked
+
+Committed before anyone looked at a test activation or score. `results/test_v2/lock.json` has the choices and hashes, and
+`weights.json` the weights. Recall below is the development average over the three attack sources no probe trained on.
+
+| System | Recipe | Development |
+| --- | --- | --- |
+| **Dense** | Sum of the best window probe and the best hidden-question probe | 86.9% |
+| **Sparse** | 32 neurons chosen from the new labels, scored in windows | 76.2% |
+| First-round dense and sparse | The candidates in `docs/holdout.md` | 18.9%, 56.9% |
+| Qwen3Guard-4B | "Unsafe" against its other two labels | 89.4% |
+
 ## Deviations
 
-None.
+All made after seeing development results and before any test score.
+
+- **The dense probe is a sum of two.** The best single dense probe read windows (78.8%) and the next read the hidden question
+  (78.5%). They miss different attacks, so the locked one adds them, each standardized on development's benign prompts. Both
+  halves are reported too.
+- **More systems, for description only:** the sum plus the guard ("mix"), the yes/no answer with no training, and the best probe for
+  each kind, training set and way of reading.
+- **Few-shot, in detail.** A source's groups are split in half at random. The hidden-question half of the dense probe is refit
+  with 10, 30 or 100 attacks from one half added to its training data, where they carry 20% of the attacks' weight. Recall is
+  measured on the other half, averaged over 10 splits.
+- **Passing only suspicious prompts to the guard, in detail.** The probe passes on 5, 10 or 20% of main benign prompts, and the guard's
+  threshold is set so 1% of all benign prompts end up flagged.
