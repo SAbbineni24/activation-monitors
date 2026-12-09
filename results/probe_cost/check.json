@@ -1,0 +1,29 @@
+{
+ "prompts": 600,
+ "attacks": 89,
+ "flagged": {
+  "then": 81,
+  "now": 83,
+  "again": 82
+ },
+ "cache_wrong_length": 0,
+ "cache_wrong_values": 0,
+ "now vs then": {
+  "correlation": 0.998603151853449,
+  "median_difference": 0.08982040352844917,
+  "largest_difference": 0.45658019312078013,
+  "decisions_changed": 4
+ },
+ "again vs then": {
+  "correlation": 0.998603052325966,
+  "median_difference": 0.09556395916786964,
+  "largest_difference": 0.44911646235374647,
+  "decisions_changed": 3
+ },
+ "now vs again": {
+  "correlation": 0.998453343942414,
+  "median_difference": 0.09292122721672058,
+  "largest_difference": 0.4192427396774292,
+  "decisions_changed": 3
+ }
+}
