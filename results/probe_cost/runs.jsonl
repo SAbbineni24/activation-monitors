@@ -1,0 +1,2 @@
+{"pilot": true, "torch": "2.13.0+cu129", "transformers": "5.16.1", "name": "v3_cost", "seconds": 193.4, "finished": "2026-12-09 01:07:27", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 24.73}
+{"pilot": false, "torch": "2.13.0+cu129", "transformers": "5.16.1", "name": "v3_cost", "seconds": 604.9, "finished": "2026-12-09 01:17:48", "gpu": "NVIDIA A100-SXM4-40GB", "peak_gb": 20.6}

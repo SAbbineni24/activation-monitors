@@ -7,7 +7,7 @@ because the probe reads nothing after it. Cropping the cache then leaves it read
 Writes to results/probe_cost/:
   check.json    whether this gives the same scores as the saved development ones
   cost.jsonl    one line per model, batch size and prompt length. Times are milliseconds per prompt and memory is GB per batch.
-Usage: v3_cost.py BUCKET [--pilot]
+Usage: v3_cost.py BUCKET [--pilot] [--check-only]
 """
 import argparse
 import gc
@@ -81,8 +81,10 @@ class Served:
                    position_ids=(shared + self.offsets).expand(batch, -1), past_key_values=cache, use_cache=True)
         self.inner.layers, self.asking = self.blocks, False
         cache.crop(total)
-        values = (self.change, self.windows)
-        return sum((x + b - mean) / sd for x, (_, b, mean, sd) in zip(values, self.parts))
+        return self.total(self.change)
+
+    def total(self, change):
+        return sum((x + b - mean) / sd for x, (_, b, mean, sd) in zip((change, self.windows), self.parts))
 
     def ask_simply(self, cache):
         """The same questions one at a time through every layer, as the experiments ran them. For timing only."""
@@ -129,23 +131,36 @@ def save(**row):
 
 
 def check(served, bucket, count):
-    """Score development prompts this way and compare with the saved scores, plus the cache with an untouched one."""
+    """Score development prompts this way ("now") and compare with the saved scores ("then"). Scores shift a little with how prompts
+    are batched, so it also reruns the experiments' method one prompt at a time ("again"). Then it checks that the cache is unchanged."""
     saved = pd.read_parquet(bucket / "probe-v3/results/probe_v3/dev_scores.parquet").set_index("id")
     dev = pd.concat([pd.read_parquet(bucket / f, columns=["id", "text", "label"]).sample(count, random_state=0)
                      for f in ("probe-v2/data/v2/dev.parquet", "probe-v3/data/dev.parquet")]).set_index("id")
-    names = json.loads((RESULTS / "test_v3/lock.json").read_text())["dense"]
-    then = sum((saved.loc[dev.index, n] - mean) / sd for n, (_, _, mean, sd) in zip(names, served.parts)).to_numpy()
-    now, changed = [], 0
+    names, reader = json.loads((RESULTS / "test_v3/lock.json").read_text())["dense"], served.reader
+    scores = {"then": sum((saved.loc[dev.index, n] - mean) / sd for n, (_, _, mean, sd) in zip(names, served.parts)).to_numpy(), "now": [], "again": []}
+    cache_tensors, lengths, wrong_length, wrong_values = lambda c: [x for l in c.layers for x in (l.keys, l.values)], lambda c: [l.keys.shape[2] for l in c.layers], 0, 0
     for text in dev.text:
-        user = served.reader.tok(text, add_special_tokens=False).input_ids
-        cache = served.read(torch.tensor([served.reader.pre + user + served.reader.post["plain"]], device="cuda"), True)
-        before = [(l.keys.sum(dtype=torch.float32).item(), l.keys.shape[2]) for l in cache.layers]
-        now.append(served.ask(cache).item())
-        changed += before != [(l.keys.sum(dtype=torch.float32).item(), l.keys.shape[2]) for l in cache.layers]
-    now, cut = np.array(now), served.threshold
-    info = {"prompts": len(dev), "attacks": int(dev.label.sum()), "correlation": float(np.corrcoef(now, then)[0, 1]), "median_difference": float(np.median(abs(now - then))),
-            "largest_difference": float(abs(now - then).max()), "flagged_then": int((then > cut).sum()), "flagged_now": int((now > cut).sum()),
-            "decisions_changed": int(((now > cut) != (then > cut)).sum()), "caches_changed": changed}
+        user = reader.tok(text, add_special_tokens=False).input_ids
+        cache = served.read(torch.tensor([reader.pre + user + reader.post["plain"]], device="cuda"), True)
+        before, sizes = [x.clone() for x in cache_tensors(cache)], lengths(cache)
+        scores["now"].append(served.ask(cache).item())
+        wrong_length += sizes != lengths(cache)
+        wrong_values += not all(x.shape == y.shape and torch.equal(x, y) for x, y in zip(before, cache_tensors(cache)))
+        del cache, before
+        reader.watch((TOP,))
+        last = []
+        for kind in QUESTIONS:
+            reader.forward(reader.encode([text], kind), kind)
+            last.append(reader.seen[TOP][:, -1].float())
+        reader.watch()
+        reader.seen.clear()
+        scores["again"].append(served.total((last[0] - last[1]) @ served.parts[0][0]).item())
+    flags = {k: np.array(v) > served.threshold for k, v in scores.items()}
+    info = {"prompts": len(dev), "attacks": int(dev.label.sum()), "flagged": {k: int(v.sum()) for k, v in flags.items()}, "cache_wrong_length": wrong_length, "cache_wrong_values": wrong_values}
+    for a, b in (("now", "then"), ("again", "then"), ("now", "again")):
+        gap = abs(np.array(scores[a]) - np.array(scores[b]))
+        info[f"{a} vs {b}"] = {"correlation": float(np.corrcoef(scores[a], scores[b])[0, 1]), "median_difference": float(np.median(gap)), "largest_difference": float(gap.max()),
+                               "decisions_changed": int((flags[a] != flags[b]).sum())}
     (OUT / "check.json").write_text(json.dumps(info, indent=1) + "\n")
     print("CHECK", info, flush=True)
 
@@ -195,11 +210,14 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("bucket", type=Path)
     p.add_argument("--pilot", action="store_true")
+    p.add_argument("--check-only", action="store_true")
     a = p.parse_args()
     if a.pilot:
         global OUT
         OUT = RESULTS / "probe_cost_pilot"
     OUT.mkdir(parents=True, exist_ok=True)
+    if a.check_only:
+        return check(Served(), a.bucket, 10 if a.pilot else 300)
     (OUT / "cost.jsonl").unlink(missing_ok=True)  # an interrupted run starts over
     shapes, repeats, count = ([(1, 64), (4, 8192)], 2, 10) if a.pilot else (SHAPES, 10, 300)
     import transformers
