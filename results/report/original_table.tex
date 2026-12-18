@@ -1,0 +1,18 @@
+% Written by code/scripts/report.py; don't edit by hand.
+Dense probe & 64.9 {\scriptsize (51.4--77.3)} & 0.983 & 81.5 / 1.7 & 98.9 \\
+32-neuron probe & 91.4 {\scriptsize (86.8--94.4)} & 0.990 & 93.8 / 1.8 & 96.3 \\
+Qwen3Guard-Gen-4B & 85.6 {\scriptsize (77.4--91.2)} & 0.985 & 88.5 / 1.3 & 60.3 \\
+Qwen3Guard-Gen-0.6B & 65.8 {\scriptsize (50.0--74.6)} & 0.979 & 73.8 / 1.5 & 50.0 \\
+ModernBERT-base, same data & 84.8 {\scriptsize (75.0--90.6)} & 0.988 & 93.3 / 4.3 & 98.9 \\
+Qwen3-32B judge (AWQ 4-bit) & 33.7 {\scriptsize (23.9--43.9)} & 0.974 & 79.1 / 3.7 & 58.2 \\
+\midrule
+Dense, no rewrites & 35.5 {\scriptsize (27.8--45.2)} & 0.956 & 95.7 / 16.8 & 99.9 \\
+TF-IDF + logistic regression & 21.1 {\scriptsize (11.0--31.9)} & 0.930 & 47.0 / 2.9 & 97.6 \\
+Naive Bayes & 1.3 {\scriptsize (0.3--3.6)} & 0.799 & 45.0 / 7.6 & 98.1 \\
+Word count & 2.4 {\scriptsize (1.2--3.8)} & 0.841 & 86.4 / 15.6 & 1.3 \\
+Embedding-layer probe & 5.9 {\scriptsize (3.7--9.2)} & 0.847 & 18.8 / 4.0 & 82.0 \\
+32 random neurons & 51.8 {\scriptsize (44.2--59.9)} & 0.955 & 66.8 / 2.7 & 86.1 \\
+Shuffled labels & 0.0 {\scriptsize (0.0--0.0)} & 0.457 & 0.0 / 1.7 & 0.0 \\
+\midrule
+Dense, 4-bit model & 68.4 {\scriptsize (50.7--78.8)} & 0.984 & 79.1 / 1.5 & 98.6 \\
+32 neurons, 4-bit model & 92.7 {\scriptsize (89.3--95.0)} & 0.989 & 93.9 / 2.5 & 96.5 \\
