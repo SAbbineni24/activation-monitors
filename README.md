@@ -39,6 +39,28 @@ uv run python scripts/test_v3_report.py
 
 These files are already in the repo, so `git status` should show no changes. [results/test_v3/README.md](results/test_v3/README.md) explains them.
 
+## Rebuild the report's tables and figures (no GPU)
+
+This also uses saved results and takes a few seconds.
+
+```bash
+uv run python scripts/report.py
+```
+
+It writes every generated table and figure in the final report to `results/report/`:
+
+| In the report | File in `results/report/` |
+| --- | --- |
+| Main table: every monitor on Tests 1–3 | `main_table.tex` |
+| Accuracy against cost (figure) | `cost.pdf` |
+| Cost table: latency, throughput, memory, dollars | `cost_table.tex` |
+| Where the probe reads (figure) | `readout.pdf` |
+| Validation versus unseen sources (figure) | `familiar.pdf` |
+| The original study | `original_table.tex` |
+| AUROC on Tests 1–3 | `auroc_table.tex` |
+
+The pre-registered hypotheses table quotes `results/hypotheses.json`.
+
 ## Rerun the experiment from scratch
 
 This downloads the data, retrains the second- and third-round probes, and scores them. It takes 4–5 hours on a 40 GB A100 (about $12 on a Google Cloud spot machine) and
