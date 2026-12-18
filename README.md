@@ -111,12 +111,12 @@ outputs that aren't in the repo.
 ## AI use
 
 Claude Code (Anthropic) was used to plan the project, write and test the code, run the experiments, label the test tasks
-and rewrites, and draft the documentation. Shankara Abbineni proposed the project, hand-labeled 200 prompts, reviewed Claude's labels, approved the
+and rewrites, and draft the documentation, the slides and the final report. Shankara Abbineni proposed the project, hand-labeled 200 prompts, reviewed Claude's labels, approved the
 protocol, and is responsible for the results.
 
 GPT-6.2 Sol in Codex ran the follow-up development experiments. Claude Opus 5.5 in Claude Code reviewed the
 holdout protocol and implemented the evaluation. These follow-up runs were coordinated through T3 Code.
 
-Gemini 4 Hydrogen in Antigravity audited 20 holdout labels. For the second and third rounds, Claude Opus 5.5 proposed and built the new probes and test
+Gemini 4 Hydrogen in Antigravity audited 20 holdout labels, and Claude Sonnet 5.5 reviewed 24 harmless holdout prompts. For the second and third rounds, Claude Opus 5.5 proposed and built the new probes and test
 sets and labeled their attacks, and OpenAI's gpt-oss-safeguard-20b labeled the training prompts. Claude Opus 5.5 also ran the text
-classifier experiment.
+classifier experiment. OpenAI's gpt-oss-20b wrote the rewrites and neuron descriptions.
